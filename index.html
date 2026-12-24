@@ -318,7 +318,7 @@ async function track(){
  if(window.gtag)gtag('event','page_view',{page_path:h,page_title:document.title});
 }
 function loadAnalyticsTools(){
- const ga=(DB.settings.ga_id||'').trim(),cf=(DB.settings.cf_analytics_token||'').trim();
+ const ga=(DB.settings.ga_id||'G-7MV89CB427').trim(),cf=(DB.settings.cf_analytics_token||'').trim();
  if(ga&&!window.__ga){window.__ga=1;const sc=document.createElement('script');sc.async=true;
   sc.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(ga);document.head.appendChild(sc);
   window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};
