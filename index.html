@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>就手 JIU SHOU | 以细腻之质，成就日常之美</title>
+<meta name="description" content="就手 JIU SHOU 高端生活用纸品牌官方网站">
+<link rel="icon" href="logo.svg">
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<style>
+:root{--bg:#F5F2EC;--white:#fff;--ink:#242424;--gold:#C5AD85;--grey:#85817B;--line:#E4DDD2}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7}
+a{color:inherit;text-decoration:none}img{max-width:100%;display:block}
+.serif{font-family:"Songti SC","STSong","SimSun",serif}
+header{position:fixed;inset:0 0 auto;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:18px 5vw;transition:.3s;background:linear-gradient(rgba(245,242,236,.0),transparent)}
+header.solid{background:rgba(245,242,236,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:12px 5vw}
+.logo{font-size:28px;letter-spacing:.35em}.logo small{display:block;font-size:10px;letter-spacing:.55em;color:var(--gold)}
+nav{display:flex;gap:30px;font-size:14px;letter-spacing:.15em}nav a:hover{color:var(--gold)}
+.burger{display:none;background:none;border:0;font-size:24px;cursor:pointer}
+@media(max-width:760px){nav{display:none;position:absolute;top:100%;left:0;right:0;background:var(--bg);flex-direction:column;padding:20px 5vw;border-bottom:1px solid var(--line)}nav.open{display:flex}.burger{display:block}}
+.hero{min-height:100svh;display:grid;grid-template-columns:1.05fr .95fr;align-items:center;padding:120px 5vw 60px;gap:5vw}
+.hero h1{font-size:clamp(56px,9vw,118px);letter-spacing:.18em;font-weight:400;line-height:1.1}
+.hero .en{letter-spacing:.6em;color:var(--gold);margin:14px 0 28px;font-size:13px}
+.hero .slogan{font-size:clamp(19px,2.4vw,27px);letter-spacing:.12em}
+.hero img{height:76svh;width:100%;object-fit:cover}
+.btn{display:inline-block;margin-top:34px;padding:13px 38px;border:1px solid var(--ink);letter-spacing:.3em;font-size:13px;transition:.3s;background:transparent;cursor:pointer}
+.btn:hover{background:var(--ink);color:var(--bg)}
+section{padding:100px 5vw}.kicker{color:var(--gold);letter-spacing:.5em;font-size:12px;text-align:center}
+h2.title{font-size:clamp(30px,4.5vw,48px);font-weight:400;letter-spacing:.2em;text-align:center;margin:14px 0 54px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:34px}
+.card{background:var(--white);overflow:hidden;transition:.35s}.card:hover{transform:translateY(-6px);box-shadow:0 24px 50px rgba(36,36,36,.10)}
+.card img{aspect-ratio:4/3.4;object-fit:cover;width:100%;transition:.6s}.card:hover img{transform:scale(1.05)}
+.card .p{padding:22px}.card h3{font-weight:500;letter-spacing:.08em}.card p{color:var(--grey);font-size:14px}
+.empty{text-align:center;color:var(--grey);padding:70px 20px;border:1px dashed var(--line);background:rgba(255,255,255,.5);letter-spacing:.15em}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:5vw;align-items:center}.split img{height:62svh;width:100%;object-fit:cover}
+.split h3{font-size:30px;font-weight:400;letter-spacing:.15em;margin-bottom:20px}.split p{color:#55514B}
+@media(max-width:820px){.hero,.split{grid-template-columns:1fr}.hero img{height:52svh}}
+.filters{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-bottom:40px}
+.chip{padding:8px 22px;border:1px solid var(--line);border-radius:99px;background:transparent;cursor:pointer;letter-spacing:.1em}
+.chip.on{background:var(--ink);color:var(--bg)}
+.detail{padding:130px 5vw 80px;display:grid;grid-template-columns:1fr 1fr;gap:5vw}
+.detail img.main{width:100%;aspect-ratio:1;object-fit:cover;background:#fff}
+.thumbs{display:flex;gap:10px;margin-top:12px}.thumbs img{width:74px;height:74px;object-fit:cover;cursor:pointer;border:2px solid transparent}.thumbs img.on{border-color:var(--gold)}
+.spec{border-top:1px solid var(--line);padding:14px 0;display:flex;gap:20px}.spec b{min-width:90px;color:var(--grey);font-weight:400}
+@media(max-width:820px){.detail{grid-template-columns:1fr}}
+footer{background:#242424;color:#EDE7DC;padding:70px 5vw 34px;text-align:center}
+footer .logo{color:#fff}footer p{color:#A79F92;font-size:13px;margin-top:14px}
+footer a{color:var(--gold)}
+/* admin */
+.admin{padding:110px 5vw 70px;max-width:1180px;margin:auto}
+.panel{background:#fff;border:1px solid var(--line);padding:26px;margin-bottom:22px}
+input,select,textarea{width:100%;padding:11px 13px;border:1px solid var(--line);background:#FBF9F5;font:inherit;margin:5px 0 14px}
+label{font-size:13px;color:var(--grey);letter-spacing:.1em}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:700px){.row{grid-template-columns:1fr}}
+.abtn{padding:10px 26px;background:var(--ink);color:#fff;border:0;cursor:pointer;letter-spacing:.15em}
+.abtn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.abtn.danger{background:#9c3b32}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:11px 8px;border-bottom:1px solid var(--line);text-align:left}
+.tag{font-size:12px;padding:2px 10px;border:1px solid var(--gold);color:#8a7348;border-radius:99px}
+.msg{padding:12px 16px;background:#F1EADF;margin-bottom:16px;display:none}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin-bottom:22px}
+.stat{background:#fff;border:1px solid var(--line);padding:22px;text-align:center}.stat b{font-size:34px;font-weight:400;display:block}
+.reveal{opacity:0;transform:translateY(26px)}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}*{transition:none!important}}
+</style></head><body>
+<header id="hd"><a class="logo serif" href="#/">就手<small>JIU SHOU</small></a>
+<button class="burger" onclick="document.getElementById('nav').classList.toggle('open')">☰</button>
+<nav id="nav"><a href="#/">首页</a><a href="#/products">产品系列</a><a href="#/story">品牌故事</a><a href="#/quality">品质</a><a href="#/contact">联系我们</a></nav></header>
+<main id="app"></main>
+<footer><div class="logo serif">就手<small>JIU SHOU</small></div>
+<p id="footText">就手 JIU SHOU · 生活优纸伴侣</p>
+<p>© <span id="yr"></span> 就手 JIU SHOU　|　<a href="#/admin">后台管理</a></p></footer>
+<script>
+const C=window.JIUSHOU_CONFIG||{}, $=s=>document.querySelector(s), app=$('#app');
+$('#yr').textContent=new Date().getFullYear();
+addEventListener('scroll',()=>$('#hd').classList.toggle('solid',scrollY>40));
+const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const configured=()=>C.SUPABASE_URL&&C.SUPABASE_ANON_KEY;
+let DB={products:[],categories:[],settings:{}};
+async function api(path,opts={},auth=false){
+  const h={apikey:C.SUPABASE_ANON_KEY,'Content-Type':'application/json',...(opts.headers||{})};
+  const t=sessionStorage.getItem('js_token');
+  h.Authorization='Bearer '+(auth&&t?t:C.SUPABASE_ANON_KEY);
+  const r=await fetch(C.SUPABASE_URL+'/rest/v1/'+path,{...opts,headers:h});
+  if(!r.ok)throw new Error(await r.text());
+  return r.status===204?null:r.json();
+}
+async function load(){
+  if(!configured())return;
+  try{
+    const [p,c,s]=await Promise.all([
+      api('products?select=*&status=eq.published&order=sort.asc,created_at.desc'),
+      api('categories?select=*&visible=eq.true&order=sort.asc'),
+      api('settings?select=*')]);
+    DB.products=p;DB.categories=c;DB.settings=Object.fromEntries(s.map(x=>[x.key,x.value]));
+    if(DB.settings.footer_text)$('#footText').textContent=DB.settings.footer_text;
+  }catch(e){console.warn(e)}
+}
+const catName=id=>(DB.categories.find(c=>c.id===id)||{}).name||'';
+const card=p=>`<a class="card reveal" href="#/product/${p.id}"><img loading="lazy" src="${esc(p.cover_url||'product-placeholder.jpg')}" alt="${esc(p.name)}"><div class="p"><p>${esc(catName(p.category_id))}</p><h3 class="serif">${esc(p.name)}</h3><p>${esc(p.intro||'')}</p></div></a>`;
+const emptyBox=t=>`<div class="empty">${t}</div>`;
+function animate(){document.querySelectorAll('.reveal').forEach((el,i)=>{
+  if(window.gsap&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    gsap.to(el,{opacity:1,y:0,duration:.9,delay:Math.min(i*.07,.5),ease:'power3.out'});
+  else{el.style.opacity=1;el.style.transform='none'}})}
+function home(){
+  const feat=DB.products.filter(p=>p.featured);const show=(feat.length?feat:DB.products).slice(0,6);
+  app.innerHTML=`
+  <div class="hero"><div><h1 class="serif reveal">就手</h1><div class="en reveal">JIU SHOU</div>
+  <p class="slogan serif reveal">${esc(DB.settings.slogan||'以细腻之质，成就日常之美。')}</p>
+  <p class="reveal" style="color:var(--grey);letter-spacing:.35em;font-size:12px;margin-top:12px">THE ART OF EVERYDAY ESSENTIALS</p>
+  <a class="btn reveal" href="#/products">探索系列</a></div>
+  <img class="reveal" src="${esc(DB.settings.hero_image||'hero.jpg')}" alt="就手产品"></div>
+  <section><p class="kicker">PHILOSOPHY</p><h2 class="title serif">好的生活品质，藏在每一个细节之中</h2>
+  <p style="max-width:720px;margin:auto;text-align:center;color:#55514B">就手专注高端生活用纸，以细腻的触感、纯净的材质与克制的设计，陪伴日常的每一次取用。</p></section>
+  <section style="background:#fff"><p class="kicker">COLLECTION</p><h2 class="title serif">精选系列</h2>
+  ${show.length?`<div class="grid">${show.map(card).join('')}</div>`:emptyBox('产品即将上架，敬请期待')}
+  <div style="text-align:center"><a class="btn" href="#/products">查看全部产品</a></div></section>
+  <section><div class="split"><img loading="lazy" src="product-placeholder.jpg" alt="就手品质">
+  <div><h3 class="serif">细腻之质</h3><p>柔韧、亲肤、纯净。每一张纸，都为日常的舒适而作。</p><a class="btn" href="#/quality">了解品质</a></div></div></section>`;
+  animate();
+}
+function productsPage(cat=''){
+  const list=cat?DB.products.filter(p=>p.category_id===cat):DB.products;
+  app.innerHTML=`<section style="padding-top:150px"><p class="kicker">COLLECTION</p><h2 class="title serif">产品系列</h2>
+  <div class="filters"><button class="chip ${!cat?'on':''}" onclick="location.hash='#/products'">全部</button>
+  ${DB.categories.map(c=>`<button class="chip ${cat===c.id?'on':''}" onclick="location.hash='#/products/${c.id}'">${esc(c.name)}</button>`).join('')}</div>
+  ${list.length?`<div class="grid">${list.map(card).join('')}</div>`:emptyBox('该系列产品即将上架，敬请期待')}</section>`;
+  animate();
+}
+function detail(id){
+  const p=DB.products.find(x=>x.id===id);
+  if(!p){app.innerHTML=`<section style="padding-top:160px">${emptyBox('产品不存在或已下架')}</section>`;return}
+  const imgs=[p.cover_url,...(Array.isArray(p.images)?p.images:[])].filter(Boolean);
+  const rel=DB.products.filter(x=>x.id!==id&&x.category_id===p.category_id).slice(0,3);
+  app.innerHTML=`<div class="detail"><div><img class="main" id="mainImg" src="${esc(imgs[0]||'product-placeholder.jpg')}">
+  <div class="thumbs">${imgs.map((s,i)=>`<img class="${i?'':'on'}" src="${esc(s)}" onclick="document.getElementById('mainImg').src=this.src;document.querySelectorAll('.thumbs img').forEach(x=>x.classList.remove('on'));this.classList.add('on')">`).join('')}</div></div>
+  <div><p style="color:var(--gold);letter-spacing:.3em">${esc(catName(p.category_id))}</p>
+  <h1 class="serif" style="font-size:42px;font-weight:400;margin:10px 0">${esc(p.name)}</h1>
+  <p style="color:var(--grey)">${esc(p.name_en||'')}</p><p style="margin:20px 0">${esc(p.intro||'')}</p>
+  ${[['规格',p.specs],['层数',p.layers],['材质',p.material],['特色',p.features]].filter(x=>x[1]).map(x=>`<div class="spec"><b>${x[0]}</b><span>${esc(x[1])}</span></div>`).join('')}
+  <p style="margin-top:22px;color:#55514B">${esc(p.description||'')}</p>
+  <a class="btn" href="#/contact">联系我们</a></div></div>
+  ${rel.length?`<section style="background:#fff"><h2 class="title serif">系列推荐</h2><div class="grid">${rel.map(card).join('')}</div></section>`:''}`;
+}
+const story=()=>{app.innerHTML=`<section style="padding-top:150px"><p class="kicker">OUR STORY</p><h2 class="title serif">品牌故事</h2>
+<div class="split"><img src="hero.jpg"><div><h3 class="serif">生活优纸伴侣</h3>
+<p>就手相信，日常用品也可以有高级感。我们以细腻之质，成就日常之美——从一张纸的触感开始，认真对待生活里的每一个细节。</p>
+<p style="margin-top:16px">好的生活品质，藏在每一个细节之中。</p></div></div></section>`};
+const quality=()=>{app.innerHTML=`<section style="padding-top:150px"><p class="kicker">QUALITY</p><h2 class="title serif">品质</h2>
+<div class="grid">${[['细腻触感','柔软亲肤，取用舒适'],['柔韧耐用','湿水不易破，使用更安心'],['纯净材质','精选原料，洁净无负担'],['精致包装','克制高级的设计语言']].map(x=>`<div class="card"><div class="p"><h3 class="serif">${x[0]}</h3><p>${x[1]}</p></div></div>`).join('')}</div></section>`};
+const contact=()=>{const s=DB.settings;app.innerHTML=`<section style="padding-top:150px"><p class="kicker">CONTACT</p><h2 class="title serif">联系我们</h2>
+<div class="panel" style="max-width:640px;margin:auto;text-align:center">
+<p>商务合作</p><p style="margin:18px 0">电话：${esc(s.contact_phone||'（待填写）')}<br>邮箱：${esc(s.contact_email||'（待填写）')}<br>地址：${esc(s.contact_address||'（待填写）')}</p>
+${s.wechat_qr?`<img src="${esc(s.wechat_qr)}" style="width:180px;margin:auto" alt="微信二维码">`:'<p style="color:var(--grey)">微信二维码（待上传）</p>'}
+</div></section>`};
+
+/* ---------- 后台 ---------- */
+let A={products:[],categories:[],settings:[],editId:null};
+const msg=t=>{const m=$('#amsg');if(m){m.style.display='block';m.textContent=t}};
+async function admin(){
+  if(!configured()){app.innerHTML=`<div class="admin"><div class="panel"><h2 class="serif">后台未配置</h2><p>请先在 config.js 填入 Supabase URL 与 anon key，部署教程见 DEPLOY.md。</p></div></div>`;return}
+  if(!sessionStorage.getItem('js_token')){loginView();return}
+  try{
+    [A.products,A.categories,A.settings]=await Promise.all([
+      api('products?select=*&order=sort.asc,created_at.desc',{},true),
+      api('categories?select=*&order=sort.asc',{},true),
+      api('settings?select=*',{},true)]);
+  }catch(e){sessionStorage.removeItem('js_token');loginView('登录已过期，请重新登录');return}
+  adminView();
+}
+function loginView(tip=''){
+  app.innerHTML=`<div class="admin" style="max-width:460px"><div class="panel">
+  <h2 class="serif" style="text-align:center;letter-spacing:.3em">就手后台</h2><p style="text-align:center;color:var(--grey);margin-bottom:20px">管理员登录</p>
+  <div class="msg" id="amsg" ${tip?'style="display:block"':''}>${esc(tip)}</div>
+  <label>邮箱</label><input id="em" type="email" autocomplete="username">
+  <label>密码</label><input id="pw" type="password" autocomplete="current-password">
+  <button class="abtn" style="width:100%" onclick="doLogin()">登 录</button></div></div>`;
+}
+window.doLogin=async()=>{
+  try{
+    const r=await fetch(C.SUPABASE_URL+'/auth/v1/token?grant_type=password',{method:'POST',
+      headers:{apikey:C.SUPABASE_ANON_KEY,'Content-Type':'application/json'},
+      body:JSON.stringify({email:$('#em').value.trim(),password:$('#pw').value})});
+    const d=await r.json();if(!r.ok)throw new Error(d.error_description||d.msg||'登录失败');
+    sessionStorage.setItem('js_token',d.access_token);admin();
+  }catch(e){msg(e.message)}
+};
+window.logout=()=>{sessionStorage.removeItem('js_token');location.hash='#/';};
+const stName={draft:'草稿',published:'已发布',offline:'已下架'};
+function adminView(){
+  const pub=A.products.filter(p=>p.status==='published').length,draft=A.products.filter(p=>p.status==='draft').length;
+  app.innerHTML=`<div class="admin"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+  <h2 class="serif" style="letter-spacing:.25em">就手后台管理</h2><button class="abtn ghost" onclick="logout()">退出登录</button></div>
+  <div class="msg" id="amsg"></div>
+  <div class="stats"><div class="stat"><b>${A.products.length}</b>产品总数</div><div class="stat"><b>${pub}</b>已发布</div>
+  <div class="stat"><b>${draft}</b>草稿</div><div class="stat"><b>${A.categories.length}</b>分类</div></div>
+
+  <div class="panel"><h3 class="serif" style="margin-bottom:14px">${A.editId?'编辑产品':'添加产品'}</h3>
+  <div class="row"><div><label>产品名称*</label><input id="f_name"></div><div><label>英文名称</label><input id="f_name_en"></div></div>
+  <div class="row"><div><label>分类</label><select id="f_category_id"><option value="">未分类</option>
+  ${A.categories.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></div>
+  <div><label>状态</label><select id="f_status"><option value="draft">草稿</option><option value="published">发布</option><option value="offline">下架</option></select></div></div>
+  <label>主图（上传或粘贴链接）</label><input id="f_cover_url" placeholder="https://...">
+  <input type="file" accept="image/jpeg,image/png,image/webp" onchange="uploadImg(this,'f_cover_url')">
+  <label>更多图片链接（每行一个）</label><textarea id="f_images" rows="2"></textarea>
+  <input type="file" accept="image/jpeg,image/png,image/webp" multiple onchange="uploadMany(this)">
+  <label>简短介绍</label><input id="f_intro">
+  <div class="row"><div><label>规格</label><input id="f_specs"></div><div><label>层数</label><input id="f_layers"></div></div>
+  <div class="row"><div><label>材质</label><input id="f_material"></div><div><label>特色</label><input id="f_features"></div></div>
+  <label>详细描述</label><textarea id="f_description" rows="3"></textarea>
+  <div class="row"><div><label>排序（小在前）</label><input id="f_sort" type="number" value="0"></div>
+  <div><label>首页推荐</label><select id="f_featured"><option value="false">否</option><option value="true">是</option></select></div></div>
+  <button class="abtn" onclick="saveProduct()">保存产品</button>
+  ${A.editId?'<button class="abtn ghost" onclick="A.editId=null;admin()">取消编辑</button>':''}</div>
+
+  <div class="panel"><h3 class="serif" style="margin-bottom:14px">产品列表</h3>
+  <input id="q" placeholder="搜索产品…" oninput="filterRows(this.value)">
+  <div style="overflow-x:auto"><table><tr><th>名称</th><th>分类</th><th>状态</th><th>操作</th></tr>
+  ${A.products.map(p=>`<tr data-name="${esc(p.name)}"><td>${esc(p.name)}</td><td>${esc((A.categories.find(c=>c.id===p.category_id)||{}).name||'')}</td>
+  <td><span class="tag">${stName[p.status]}</span></td><td style="white-space:nowrap">
+  <button class="abtn ghost" onclick="editProduct('${p.id}')">编辑</button>
+  <button class="abtn ghost" onclick="setStatus('${p.id}','${p.status==='published'?'offline':'published'}')">${p.status==='published'?'下架':'发布'}</button>
+  <button class="abtn ghost" onclick="copyProduct('${p.id}')">复制</button>
+  <button class="abtn danger" onclick="delProduct('${p.id}')">删除</button></td></tr>`).join('')||'<tr><td colspan="4">暂无产品，在上方添加</td></tr>'}
+  </table></div></div>
+
+  <div class="panel"><h3 class="serif" style="margin-bottom:14px">分类管理</h3>
+  ${A.categories.map(c=>`<div style="display:flex;gap:10px;margin-bottom:10px"><input value="${esc(c.name)}" id="cat_${c.id}" style="margin:0">
+  <button class="abtn ghost" onclick="saveCat('${c.id}')">保存</button>
+  <button class="abtn danger" onclick="delCat('${c.id}')">删除</button></div>`).join('')}
+  <div style="display:flex;gap:10px"><input id="newCat" placeholder="新分类名称" style="margin:0">
+  <button class="abtn" onclick="addCat()">添加分类</button></div></div>
+
+  <div class="panel"><h3 class="serif" style="margin-bottom:14px">网站设置</h3>
+  ${[['slogan','品牌宣传语'],['hero_image','首页主图链接'],['contact_phone','联系电话'],['contact_email','商务邮箱'],['contact_address','公司地址'],['wechat_qr','微信二维码链接'],['footer_text','页脚文字']]
+    .map(([k,l])=>`<label>${l}</label><input id="s_${k}" value="${esc((A.settings.find(x=>x.key===k)||{}).value||'')}">`).join('')}
+  <button class="abtn" onclick="saveSettings()">保存设置</button></div></div>`;
+  if(A.editId){const p=A.products.find(x=>x.id===A.editId);if(p)fillForm(p)}
+}
+function fillForm(p){['name','name_en','intro','specs','layers','material','features','description','cover_url'].forEach(k=>$('#f_'+k).value=p[k]||'');
+  $('#f_category_id').value=p.category_id||'';$('#f_status').value=p.status;$('#f_sort').value=p.sort||0;
+  $('#f_featured').value=String(!!p.featured);$('#f_images').value=(Array.isArray(p.images)?p.images:[]).join('\n');scrollTo(0,0)}
+window.filterRows=q=>document.querySelectorAll('tr[data-name]').forEach(r=>r.style.display=r.dataset.name.includes(q)?'':'none');
+window.editProduct=id=>{A.editId=id;adminView()};
+window.saveProduct=async()=>{
+  const body={name:$('#f_name').value.trim(),name_en:$('#f_name_en').value,category_id:$('#f_category_id').value||null,
+    status:$('#f_status').value,cover_url:$('#f_cover_url').value.trim(),
+    images:$('#f_images').value.split('\n').map(s=>s.trim()).filter(Boolean),
+    intro:$('#f_intro').value,specs:$('#f_specs').value,layers:$('#f_layers').value,material:$('#f_material').value,
+    features:$('#f_features').value,description:$('#f_description').value,sort:+$('#f_sort').value||0,
+    featured:$('#f_featured').value==='true',updated_at:new Date().toISOString()};
+  if(!body.name)return msg('请填产品名称');
+  try{
+    if(A.editId)await api('products?id=eq.'+A.editId,{method:'PATCH',body:JSON.stringify(body)},true);
+    else await api('products',{method:'POST',body:JSON.stringify(body)},true);
+    A.editId=null;await load();admin();setTimeout(()=>msg('已保存，前台已同步'),300);
+  }catch(e){msg('保存失败：'+e.message)}
+};
+window.setStatus=async(id,st)=>{await api('products?id=eq.'+id,{method:'PATCH',body:JSON.stringify({status:st})},true);await load();admin()};
+window.copyProduct=async id=>{const p={...A.products.find(x=>x.id===id)};delete p.id;delete p.created_at;
+  p.name+='（副本）';p.status='draft';await api('products',{method:'POST',body:JSON.stringify(p)},true);admin()};
+window.delProduct=async id=>{if(!confirm('确定删除这个产品？'))return;
+  await api('products?id=eq.'+id,{method:'DELETE'},true);await load();admin()};
+window.addCat=async()=>{const n=$('#newCat').value.trim();if(!n)return;
+  await api('categories',{method:'POST',body:JSON.stringify({name:n,sort:A.categories.length+1})},true);admin()};
+window.saveCat=async id=>{await api('categories?id=eq.'+id,{method:'PATCH',body:JSON.stringify({name:$('#cat_'+id).value})},true);await load();admin()};
+window.delCat=async id=>{if(A.products.some(p=>p.category_id===id))return msg('该分类下还有产品，不能删除');
+  if(!confirm('确定删除该分类？'))return;await api('categories?id=eq.'+id,{method:'DELETE'},true);admin()};
+window.saveSettings=async()=>{for(const k of['slogan','hero_image','contact_phone','contact_email','contact_address','wechat_qr','footer_text'])
+  await api('settings',{method:'POST',headers:{Prefer:'resolution=merge-duplicates'},body:JSON.stringify({key:k,value:$('#s_'+k).value})},true);
+  await load();msg('设置已保存，前台已同步')};
+async function cloudUpload(file){
+  if(!C.CLOUDINARY_CLOUD_NAME||!C.CLOUDINARY_UPLOAD_PRESET)throw new Error('请先在 config.js 配置 Cloudinary');
+  if(file.size>10*1024*1024)throw new Error('图片不能超过10MB');
+  const fd=new FormData();fd.append('file',file);fd.append('upload_preset',C.CLOUDINARY_UPLOAD_PRESET);
+  const r=await fetch(`https://api.cloudinary.com/v1_1/${C.CLOUDINARY_CLOUD_NAME}/image/upload`,{method:'POST',body:fd});
+  const d=await r.json();if(!r.ok)throw new Error(d.error?.message||'上传失败');return d.secure_url;
+}
+window.uploadImg=async(input,target)=>{try{msg('上传中…');$('#'+target).value=await cloudUpload(input.files[0]);msg('图片上传成功')}catch(e){msg(e.message)}};
+window.uploadMany=async input=>{try{msg('上传中…');const urls=[];
+  for(const f of input.files)urls.push(await cloudUpload(f));
+  $('#f_images').value=[$('#f_images').value,...urls].filter(Boolean).join('\n');msg('图片上传成功')}catch(e){msg(e.message)}};
+
+async function route(){
+  $('#nav').classList.remove('open');scrollTo(0,0);
+  const h=location.hash||'#/',parts=h.replace('#/','').split('/');
+  if(parts[0]==='admin')return admin();
+  if(parts[0]==='products')return productsPage(parts[1]||'');
+  if(parts[0]==='product')return detail(parts[1]);
+  if(parts[0]==='story')return story();
+  if(parts[0]==='quality')return quality();
+  if(parts[0]==='contact')return contact();
+  home();
+}
+addEventListener('hashchange',route);
+load().then(route);
+</script></body></html>
