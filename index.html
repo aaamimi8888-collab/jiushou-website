@@ -99,8 +99,9 @@ async function api(path,opts={},auth=false){
   const t=sessionStorage.getItem('js_token');
   h.Authorization='Bearer '+(auth&&t?t:C.SUPABASE_ANON_KEY);
   const r=await fetch(C.SUPABASE_URL+'/rest/v1/'+path,{...opts,headers:h});
-  if(!r.ok)throw new Error(await r.text());
-  return r.status===204?null:r.json();
+  const txt=await r.text();
+  if(!r.ok)throw new Error(txt||('请求失败 '+r.status));
+  return txt?JSON.parse(txt):null;
 }
 async function load(){
   if(!configured())return;
@@ -218,16 +219,20 @@ ${s.wechat_qr?`<img src="${esc(s.wechat_qr)}" style="width:180px;margin:auto" al
 <div style="text-align:left;margin-top:26px"><label>姓名</label><input id="cf_name">
 <label>联系方式（电话/邮箱/微信）</label><input id="cf_contact">
 <label>咨询内容（商务合作/产品详情）</label><textarea id="cf_msg" rows="4"></textarea>
-<button class="abtn" style="width:100%" onclick="sendForm()">提交咨询</button><div class="msg" id="cfTip"></div></div>
+<button class="abtn" id="cfBtn" style="width:100%" onclick="sendForm()">提交咨询</button><div class="msg" id="cfTip"></div></div>
 </div></section>`;animate()};
 
 window.sendForm=async()=>{
  const name=$('#cf_name').value.trim(),contact=$('#cf_contact').value.trim(),message=$('#cf_msg').value.trim();
- const tip=$('#cfTip');tip.style.display='block';
- if(!name||!contact||!message){tip.textContent='请填写完整';return}
- try{await api('messages',{method:'POST',body:JSON.stringify({name,contact,message})});
-  tip.textContent='提交成功，我们会尽快联系你。';$('#cf_msg').value=''}
- catch(e){tip.textContent='提交失败，请稍后再试'}};
+ const tip=$('#cfTip'),btn=$('#cfBtn');tip.style.display='block';
+ if(name.length<1){tip.textContent='请填写姓名';return}
+ if(contact.length<5){tip.textContent='请填写正确的联系方式（电话/邮箱/微信）';return}
+ if(message.length<2){tip.textContent='请填写咨询内容';return}
+ btn.disabled=true;btn.textContent='提交中…';
+ try{await api('messages',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({name,contact,message})});
+  tip.textContent='提交成功，我们将尽快与您联系';$('#cf_name').value='';$('#cf_contact').value='';$('#cf_msg').value=''}
+ catch(e){tip.textContent='提交失败：'+e.message}
+ finally{btn.disabled=false;btn.textContent='提交咨询'}};
 /* ---------- 后台 ---------- */
 let A={products:[],categories:[],settings:[],editId:null};
 const msg=t=>{const m=$('#amsg');if(m){m.style.display='block';m.textContent=t}};
@@ -271,7 +276,7 @@ function adminView(){
 
 
 
-  <div class="panel"><h3 class="serif" style="margin-bottom:14px">咨询留言</h3><div id="msgBody">加载中…</div></div>
+  <div class="panel"><h3 class="serif" style="margin-bottom:14px">客户咨询管理</h3><div id="msgBody">加载中…</div></div>
   <div class="panel"><h3 class="serif" style="margin-bottom:14px">管理员安全</h3>
   <label>新密码（至少6位）</label><input id="newPw" type="password">
   <button class="abtn" onclick="changePw()">修改管理员密码</button>
@@ -412,8 +417,16 @@ function loadAnalyticsTools(){
 
 window.loadMessages=async()=>{const el=document.getElementById('msgBody');if(!el)return;
  try{const ms=await api('messages?select=*&order=created_at.desc&limit=100',{},true);
- el.innerHTML=ms.length?ms.map(m=>`<p style="border-bottom:1px solid #eee;padding:10px 0"><b>${esc(m.name)}</b> · ${esc(m.contact)}<br>${esc(m.message)}<br><small style="color:var(--grey)">${new Date(m.created_at).toLocaleString()}</small></p>`).join(''):'暂无留言'}
- catch(e){el.textContent='留言表未创建'}};
+ el.innerHTML=ms.length?ms.map(m=>`<div style="border-bottom:1px solid #eee;padding:12px 0">
+ <b>${esc(m.name)}</b> · ${esc(m.contact)} <span class="tag">${m.handled?'已处理':'未处理'}</span><br>${esc(m.message)}<br>
+ <small style="color:var(--grey)">${new Date(m.created_at).toLocaleString()}</small>
+ <div style="margin-top:8px;display:flex;gap:8px">
+ <button class="abtn ghost" onclick="markMsg(${m.id},${m.handled?'false':'true'})">${m.handled?'标为未处理':'标为已处理'}</button>
+ <button class="abtn danger" onclick="delMsg(${m.id})">删除</button></div></div>`).join(''):'暂无咨询'}
+ catch(e){el.textContent='加载失败：'+e.message}};
+window.markMsg=async(id,v)=>{await api('messages?id=eq.'+id,{method:'PATCH',body:JSON.stringify({handled:v})},true);loadMessages()};
+window.delMsg=async id=>{if(!confirm('确定删除这条咨询？'))return;
+ await api('messages?id=eq.'+id,{method:'DELETE'},true);loadMessages()};
 window.changePw=async()=>{const pw=$('#newPw').value;if(pw.length<6)return msg('密码至少6位');
  try{const r=await fetch(C.SUPABASE_URL+'/auth/v1/user',{method:'PUT',
   headers:{apikey:C.SUPABASE_ANON_KEY,Authorization:'Bearer '+sessionStorage.getItem('js_token'),'Content-Type':'application/json'},
