@@ -309,7 +309,7 @@ window.sendForm=async()=>{
  if(message.length<2){tip.textContent=T('needMsg');return}
  btn.disabled=true;btn.textContent=T('submitting');
  try{await api('messages',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({name,contact,message})});
-  tip.textContent=T('ok');$('#cf_name').value='';$('#cf_contact').value='';$('#cf_msg').value=''}
+  tip.textContent=T('ok');fetch('/api/notify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,contact,message})}).catch(()=>{});$('#cf_name').value='';$('#cf_contact').value='';$('#cf_msg').value=''}
  catch(e){tip.textContent=T('fail')+e.message}
  finally{btn.disabled=false;btn.textContent=T('submit')}};
 /* ---------- 后台 ---------- */
