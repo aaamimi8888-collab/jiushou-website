@@ -464,17 +464,23 @@ function sourceType(){const r=document.referrer;if(!r)return '直接访问';try{
  if(/google\./.test(h))return 'Google';if(/baidu\./.test(h))return '百度';if(/bing\./.test(h))return 'Bing';
  if(/douyin|tiktok/.test(h))return '抖音';if(/weixin|wechat/.test(h))return '微信';if(/xiaohongshu/.test(h))return '小红书';
  if(h===location.hostname)return '站内';return h}catch(e){return '其他'}}
-let countryCache=sessionStorage.getItem('js_country')||'';
-async function getCountry(){if(countryCache)return countryCache;
- try{const t=await (await fetch('/cdn-cgi/trace')).text();const m=t.match(/loc=([A-Z]{2})/);countryCache=m?m[1]:'未知'}catch(e){countryCache='未知'}
- sessionStorage.setItem('js_country',countryCache);return countryCache}
+let geoCache=JSON.parse(sessionStorage.getItem('js_geo')||'null');
+async function getGeo(){if(geoCache)return geoCache;
+ geoCache={country:'未知',region:'',city:''};
+ try{const d=await (await fetch('https://ipwho.is/')).json();
+  if(d&&d.success!==false){geoCache={country:d.country||'未知',region:d.region||'',city:d.city||''}}}catch(e){}
+ if(geoCache.country==='未知'){try{const d=await (await fetch('https://ipapi.co/json/')).json();
+  geoCache={country:d.country_name||'未知',region:d.region||'',city:d.city||''}}catch(e){}}
+ if(geoCache.country==='未知'){try{const t=await (await fetch('/cdn-cgi/trace')).text();
+  const m=t.match(/loc=([A-Z]{2})/);if(m)geoCache.country=m[1]}catch(e){}}
+ sessionStorage.setItem('js_geo',JSON.stringify(geoCache));return geoCache}
 async function track(){
  const h=location.hash||'#/';if(h.startsWith('#/admin'))return;
  if(!configured())return;
  const parts=h.replace('#/','').split('/');
  let pname='';if(parts[0]==='product'){const pr=DB.products.find(x=>x.id===parts[1]);pname=pr?pr.name:''}
  const body={path:h,page:parts[0]||'home',product_id:parts[0]==='product'?parts[1]:null,product_name:pname,
-  session_id:sid,visitor_id:vid,device:deviceType(),source:sourceType(),country:await getCountry(),
+  session_id:sid,visitor_id:vid,device:deviceType(),source:sourceType(),...(await getGeo()),
   referrer:document.referrer||'',user_agent:navigator.userAgent.slice(0,200)};
  try{await fetch(C.SUPABASE_URL+'/rest/v1/page_views',{method:'POST',keepalive:true,
   headers:{apikey:C.SUPABASE_ANON_KEY,Authorization:'Bearer '+C.SUPABASE_ANON_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},
@@ -555,13 +561,18 @@ window.loadAnalytics=async()=>{
   <polyline fill="none" stroke="#C5AD85" stroke-width="3" points="${pts}"/>
   ${days.map((d,i)=>i%5===0?`<text x="${i/(days.length-1)*560+20}" y="166" font-size="11" fill="#85817B" text-anchor="middle">${d[0]}</text>`:'').join('')}</svg>
   <div style="display:flex;gap:28px;flex-wrap:wrap;margin-top:18px">
-  ${list('最受欢迎产品',prod)}${list('国家/地区',group(ANA,'country').slice(0,10))}
+  ${list('最受欢迎产品',prod)}
+  <div><h4>地区分布（国家 → 省份/州 → 城市）</h4>${(()=>{const m={};
+   ANA.forEach(r=>{const k=[r.country||'未知',r.region||'未知地区',r.city||'未知城市'].join(' · ');m[k]=(m[k]||0)+1});
+   const rows=Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,15);const max=rows.length?rows[0][1]:1;
+   return rows.length?rows.map(r=>`<p style="margin:8px 0">${esc(r[0])} — <b>${r[1]}</b> (${ANA.length?Math.round(r[1]/ANA.length*100):0}%)
+   <span style="display:block;height:8px;background:var(--warm);margin-top:4px"><span style="display:block;height:8px;background:var(--gold);width:${Math.round(r[1]/max*100)}%"></span></span></p>`).join(''):'<p>暂无数据</p>'})()}</div>
   ${list('设备',group(ANA,'device'))}${list('访客来源',group(ANA,'source').slice(0,10))}</div>`;
  clearInterval(anaTimer);anaTimer=setInterval(()=>{if(document.getElementById('anaBody'))loadAnalytics()},30000);
 };
 window.exportCSV=()=>{
  const head='时间,页面,产品,国家,设备,来源,访客ID\n';
- const rows=ANA.map(r=>[r.created_at,r.path,r.product_name||'',r.country||'',r.device||'',r.source||'',r.visitor_id].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+ const rows=ANA.map(r=>[r.created_at,r.path,r.product_name||'',r.country||'',r.region||'',r.city||'',r.device||'',r.source||'',r.visitor_id].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+head+rows],{type:'text/csv'}));
  a.download='jiushou-analytics.csv';a.click()};
 
