@@ -222,7 +222,7 @@ function home(){
   const feat=DB.products.filter(p=>p.featured);const show=(feat.length?feat:DB.products).slice(0,6);
   app.innerHTML=`
   <div class="hero"><div><h1 class="serif reveal">就手</h1><div class="en reveal">JIU SHOU</div>
-  <p class="slogan serif reveal">${esc(DB.settings.slogan||'以细腻之质，成就日常之美')}</p>
+  <p class="slogan serif reveal">${esc(LANG==='zh'?(DB.settings.slogan||T('slogan')):T('slogan'))}</p>
   <p class="reveal" style="color:#55514B;margin-top:16px;line-height:2">${T('heroSub')}<br>${esc(LANG==='zh'?(DB.settings.home_intro||T('heroIntro')):T('heroIntro'))}</p>
   <a class="btn reveal" href="#/products">${T('explore')}</a> <a class="btn reveal" href="#/story" style="background:transparent;color:var(--ink)">${T('brand')}</a></div>
   <img class="reveal" src="${esc(DB.settings.hero_image||'hero.jpg')}" alt="就手产品"></div>
@@ -244,10 +244,10 @@ function productsPage(cat=''){
   const list=(cat?DB.products.filter(p=>p.category_id===cat):DB.products).filter(p=>!q||p.name.toLowerCase().includes(q));
   app.innerHTML=`<section style="padding-top:150px"><p class="kicker">COLLECTION</p><h2 class="title serif">${T('products')}</h2>
   <div class="tools"><input placeholder="${T('search')}" value="${esc(sessionStorage.getItem('js_q')||'')}" oninput="sessionStorage.setItem('js_q',this.value);clearTimeout(window._qt);window._qt=setTimeout(()=>productsPage('${cat}'),300)">
-<button class="chip" onclick="sessionStorage.setItem('js_q','');productsPage('${cat}')">${T('all')}</button></div>
+</div>
   ${cmps().length>1?`<div class="panel" style="margin-bottom:30px;overflow-x:auto"><h3 class="serif">${T('compare')}</h3><table><tr><th></th>${DB.products.filter(p=>cmps().includes(p.id)).map(p=>`<th>${esc(p.name)}</th>`).join('')}</tr>
   ${[['specs',T('specs')],['layers',T('layers')],['material',T('material')],['features',T('features')]].map(r=>`<tr><td>${r[1]}</td>${DB.products.filter(p=>cmps().includes(p.id)).map(p=>`<td>${esc(p[r[0]]||'-')}</td>`).join('')}</tr>`).join('')}</table></div>`:''}
-  <div class="filters"><button class="chip ${!cat?'on':''}" onclick="location.hash='#/products'">全部</button>
+  <div class="filters"><button class="chip ${!cat?'on':''}" onclick="location.hash='#/products'">${T('all')}</button>
   ${DB.categories.map(c=>`<button class="chip ${cat===c.id?'on':''}" onclick="location.hash='#/products/${c.id}'">${esc(LN(c.name))}</button>`).join('')}</div>
   ${list.length?`<div class="grid">${list.map(card).join('')}</div>`:emptyBox(T('emptyCat'))}</section>`;
   animate();
