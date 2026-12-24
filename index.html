@@ -196,6 +196,14 @@ function adminView(){
   <div class="stats"><div class="stat"><b>${A.products.length}</b>产品总数</div><div class="stat"><b>${pub}</b>已发布</div>
   <div class="stat"><b>${draft}</b>草稿</div><div class="stat"><b>${A.categories.length}</b>分类</div></div>
 
+
+  <div class="panel" id="analyticsPanel"><h3 class="serif" style="margin-bottom:6px">访问统计（真实数据 · 每30秒自动更新）</h3>
+  <p style="color:var(--grey);font-size:13px;margin-bottom:14px">数据保存在 Supabase，长期保存不清除；只有管理员登录后可见。</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+  <input type="date" id="anaFrom" style="width:auto;margin:0"><input type="date" id="anaTo" style="width:auto;margin:0">
+  <button class="abtn ghost" onclick="loadAnalytics()">按日期筛选</button>
+  <button class="abtn ghost" onclick="exportCSV()">导出 CSV</button></div>
+  <div id="anaBody">加载统计中…</div></div>
   <div class="panel"><h3 class="serif" style="margin-bottom:14px">${A.editId?'编辑产品':'添加产品'}</h3>
   <div class="row"><div><label>产品名称*</label><input id="f_name"></div><div><label>英文名称</label><input id="f_name_en"></div></div>
   <div class="row"><div><label>分类</label><select id="f_category_id"><option value="">未分类</option>
@@ -233,9 +241,10 @@ function adminView(){
   <button class="abtn" onclick="addCat()">添加分类</button></div></div>
 
   <div class="panel"><h3 class="serif" style="margin-bottom:14px">网站设置</h3>
-  ${[['slogan','品牌宣传语'],['hero_image','首页主图链接'],['contact_phone','联系电话'],['contact_email','商务邮箱'],['contact_address','公司地址'],['wechat_qr','微信二维码链接'],['footer_text','页脚文字']]
+  ${[['slogan','品牌宣传语'],['hero_image','首页主图链接'],['contact_phone','联系电话'],['contact_email','商务邮箱'],['contact_address','公司地址'],['wechat_qr','微信二维码链接'],['footer_text','页脚文字'],['ga_id','Google Analytics 4 衡量ID（G-xxxx）'],['cf_analytics_token','Cloudflare Web Analytics Token']]
     .map(([k,l])=>`<label>${l}</label><input id="s_${k}" value="${esc((A.settings.find(x=>x.key===k)||{}).value||'')}">`).join('')}
   <button class="abtn" onclick="saveSettings()">保存设置</button></div></div>`;
+  loadAnalytics();
   if(A.editId){const p=A.products.find(x=>x.id===A.editId);if(p)fillForm(p)}
 }
 function fillForm(p){['name','name_en','intro','specs','layers','material','features','description','cover_url'].forEach(k=>$('#f_'+k).value=p[k]||'');
@@ -267,7 +276,7 @@ window.addCat=async()=>{const n=$('#newCat').value.trim();if(!n)return;
 window.saveCat=async id=>{await api('categories?id=eq.'+id,{method:'PATCH',body:JSON.stringify({name:$('#cat_'+id).value})},true);await load();admin()};
 window.delCat=async id=>{if(A.products.some(p=>p.category_id===id))return msg('该分类下还有产品，不能删除');
   if(!confirm('确定删除该分类？'))return;await api('categories?id=eq.'+id,{method:'DELETE'},true);admin()};
-window.saveSettings=async()=>{for(const k of['slogan','hero_image','contact_phone','contact_email','contact_address','wechat_qr','footer_text'])
+window.saveSettings=async()=>{for(const k of['slogan','hero_image','contact_phone','contact_email','contact_address','wechat_qr','footer_text','ga_id','cf_analytics_token'])
   await api('settings',{method:'POST',headers:{Prefer:'resolution=merge-duplicates'},body:JSON.stringify({key:k,value:$('#s_'+k).value})},true);
   await load();msg('设置已保存，前台已同步')};
 async function cloudUpload(file){
@@ -282,6 +291,89 @@ window.uploadMany=async input=>{try{msg('上传中…');const urls=[];
   for(const f of input.files)urls.push(await cloudUpload(f));
   $('#f_images').value=[$('#f_images').value,...urls].filter(Boolean).join('\n');msg('图片上传成功')}catch(e){msg(e.message)}};
 
+
+/* ---------- 真实访问统计（Supabase 长期保存 + GA4/Cloudflare 可选） ---------- */
+const sid=(()=>{let v=sessionStorage.getItem('js_sid');if(!v){v=Math.random().toString(36).slice(2)+Date.now().toString(36);sessionStorage.setItem('js_sid',v)}return v})();
+const vid=(()=>{let v=localStorage.getItem('js_vid');if(!v){v=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('js_vid',v)}return v})();
+function deviceType(){const u=navigator.userAgent;if(/iPad|Tablet/i.test(u))return '平板';if(/Mobi|Android|iPhone/i.test(u))return '手机';return '电脑'}
+function sourceType(){const r=document.referrer;if(!r)return '直接访问';try{const h=new URL(r).hostname;
+ if(/google\./.test(h))return 'Google';if(/baidu\./.test(h))return '百度';if(/bing\./.test(h))return 'Bing';
+ if(/douyin|tiktok/.test(h))return '抖音';if(/weixin|wechat/.test(h))return '微信';if(/xiaohongshu/.test(h))return '小红书';
+ if(h===location.hostname)return '站内';return h}catch(e){return '其他'}}
+let countryCache=sessionStorage.getItem('js_country')||'';
+async function getCountry(){if(countryCache)return countryCache;
+ try{const t=await (await fetch('/cdn-cgi/trace')).text();const m=t.match(/loc=([A-Z]{2})/);countryCache=m?m[1]:'未知'}catch(e){countryCache='未知'}
+ sessionStorage.setItem('js_country',countryCache);return countryCache}
+async function track(){
+ const h=location.hash||'#/';if(h.startsWith('#/admin'))return;
+ if(!configured())return;
+ const parts=h.replace('#/','').split('/');
+ let pname='';if(parts[0]==='product'){const pr=DB.products.find(x=>x.id===parts[1]);pname=pr?pr.name:''}
+ const body={path:h,page:parts[0]||'home',product_id:parts[0]==='product'?parts[1]:null,product_name:pname,
+  session_id:sid,visitor_id:vid,device:deviceType(),source:sourceType(),country:await getCountry(),
+  referrer:document.referrer||'',user_agent:navigator.userAgent.slice(0,200)};
+ try{await fetch(C.SUPABASE_URL+'/rest/v1/page_views',{method:'POST',keepalive:true,
+  headers:{apikey:C.SUPABASE_ANON_KEY,Authorization:'Bearer '+C.SUPABASE_ANON_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},
+  body:JSON.stringify(body)})}catch(e){}
+ if(window.gtag)gtag('event','page_view',{page_path:h,page_title:document.title});
+}
+function loadAnalyticsTools(){
+ const ga=(DB.settings.ga_id||'').trim(),cf=(DB.settings.cf_analytics_token||'').trim();
+ if(ga&&!window.__ga){window.__ga=1;const sc=document.createElement('script');sc.async=true;
+  sc.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(ga);document.head.appendChild(sc);
+  window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};
+  gtag('js',new Date());gtag('config',ga)}
+ if(cf&&!window.__cf){window.__cf=1;const sc=document.createElement('script');sc.defer=true;
+  sc.src='https://static.cloudflareinsights.com/beacon.min.js';
+  sc.setAttribute('data-cf-beacon',JSON.stringify({token:cf}));document.head.appendChild(sc)}
+}
+
+
+let ANA=[],anaTimer=null;
+window.loadAnalytics=async()=>{
+ const el=document.getElementById('anaBody');if(!el)return;
+ try{
+  let q='page_views?select=*&order=created_at.desc&limit=10000';
+  const f=document.getElementById('anaFrom')?.value,t=document.getElementById('anaTo')?.value;
+  if(f)q+='&created_at=gte.'+f+'T00:00:00+08:00';
+  if(t)q+='&created_at=lte.'+t+'T23:59:59+08:00';
+  ANA=await api(q,{},true);
+ }catch(e){el.innerHTML='统计表未创建或无权限：'+esc(e.message);return}
+ const now=new Date(),day=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+ const today=day(now),yest=day(new Date(now-864e5));
+ const weekStart=new Date(now);weekStart.setDate(now.getDate()-((now.getDay()+6)%7));weekStart.setHours(0,0,0,0);
+ const inRange=(r,a,b)=>{const d=new Date(r.created_at);return d>=a&&(!b||d<=b)};
+ const pv=rs=>rs.length,uv=rs=>new Set(rs.map(r=>r.visitor_id)).size;
+ const T=ANA.filter(r=>day(r.created_at)===today),Y=ANA.filter(r=>day(r.created_at)===yest);
+ const W=ANA.filter(r=>inRange(r,weekStart)),M=ANA.filter(r=>{const d=new Date(r.created_at);return d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth()});
+ const Yr=ANA.filter(r=>new Date(r.created_at).getFullYear()===now.getFullYear());
+ const online=new Set(ANA.filter(r=>now-new Date(r.created_at)<5*60e3).map(r=>r.session_id)).size;
+ const group=(rs,k)=>{const m={};rs.forEach(r=>{const v=r[k]||'未知';m[v]=(m[v]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+ const prod=group(ANA.filter(r=>r.product_name),'product_name').slice(0,10);
+ const days=[];for(let i=29;i>=0;i--){const d=day(new Date(now-i*864e5));days.push([d.slice(5),ANA.filter(r=>day(r.created_at)===d).length])}
+ const max=Math.max(1,...days.map(d=>d[1]));
+ const pts=days.map((d,i)=>`${i/(days.length-1)*560+20},${150-d[1]/max*130}`).join(' ');
+ const list=(title,rows)=>`<div style="flex:1;min-width:200px"><h4 class="serif" style="margin-bottom:8px">${title}</h4>${rows.length?rows.map(r=>`<p style="display:flex;justify-content:space-between;border-bottom:1px solid #eee;padding:6px 0"><span>${esc(r[0])}</span><b>${r[1]}</b></p>`).join(''):'<p style="color:var(--grey)">暂无数据</p>'}</div>`;
+ el.innerHTML=`<div class="stats">
+  <div class="stat"><b>${online}</b>当前在线（5分钟）</div><div class="stat"><b>${pv(T)}</b>今日 PV</div>
+  <div class="stat"><b>${uv(T)}</b>今日 UV</div><div class="stat"><b>${pv(Y)}</b>昨日 PV</div>
+  <div class="stat"><b>${pv(W)}</b>本周 PV</div><div class="stat"><b>${pv(M)}</b>本月 PV</div>
+  <div class="stat"><b>${pv(Yr)}</b>今年 PV</div><div class="stat"><b>${pv(ANA)}</b>累计总访问</div></div>
+  <h4 class="serif" style="margin:10px 0">近30天每日浏览量</h4>
+  <svg viewBox="0 0 600 170" style="width:100%;background:#fff;border:1px solid #eee;border-radius:10px">
+  <polyline fill="none" stroke="#C5AD85" stroke-width="3" points="${pts}"/>
+  ${days.map((d,i)=>i%5===0?`<text x="${i/(days.length-1)*560+20}" y="166" font-size="11" fill="#85817B" text-anchor="middle">${d[0]}</text>`:'').join('')}</svg>
+  <div style="display:flex;gap:28px;flex-wrap:wrap;margin-top:18px">
+  ${list('最受欢迎产品',prod)}${list('国家/地区',group(ANA,'country').slice(0,10))}
+  ${list('设备',group(ANA,'device'))}${list('访客来源',group(ANA,'source').slice(0,10))}</div>`;
+ clearInterval(anaTimer);anaTimer=setInterval(()=>{if(document.getElementById('anaBody'))loadAnalytics()},30000);
+};
+window.exportCSV=()=>{
+ const head='时间,页面,产品,国家,设备,来源,访客ID\n';
+ const rows=ANA.map(r=>[r.created_at,r.path,r.product_name||'',r.country||'',r.device||'',r.source||'',r.visitor_id].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+head+rows],{type:'text/csv'}));
+ a.download='jiushou-analytics.csv';a.click()};
+
 async function route(){
   $('#nav').classList.remove('open');scrollTo(0,0);
   const h=location.hash||'#/',parts=h.replace('#/','').split('/');
@@ -293,6 +385,6 @@ async function route(){
   if(parts[0]==='contact')return contact();
   home();
 }
-addEventListener('hashchange',route);
-load().then(route);
+addEventListener('hashchange',()=>{route();track()});
+load().then(()=>{loadAnalyticsTools();route();track()});
 </script></body></html>
