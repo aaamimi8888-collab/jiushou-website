@@ -1,5 +1,11 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="UTF-8">
+<title>就手 JIU SHOU | 以细腻之质，成就日常之美</title>
+<meta name="description" content="就手 JIU SHOU 高端生活用纸品牌官网，生活优纸伴侣。">
+<meta name="keywords" content="就手,JIU SHOU,纸巾,抽纸,生活用纸">
+<meta property="og:title" content="就手 JIU SHOU"><meta property="og:description" content="以细腻之质，成就日常之美。">
+<meta property="og:image" content="https://jiushou.pages.dev/hero.jpg"><meta property="og:url" content="https://jiushou.pages.dev/">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>就手 JIU SHOU | 以细腻之质，成就日常之美</title>
 <meta name="description" content="就手 JIU SHOU 高端生活用纸品牌官方网站">
@@ -62,17 +68,28 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:11px 8px;
 .stat{background:#fff;border:1px solid var(--line);padding:22px;text-align:center}.stat b{font-size:34px;font-weight:400;display:block}
 .reveal{opacity:0;transform:translateY(26px)}
 @media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}*{transition:none!important}}
+html{scroll-behavior:smooth}
+#intro{position:fixed;inset:0;background:#F5F2EC;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:introOut .8s ease 1.6s forwards}
+#intro .serif{font-size:64px;letter-spacing:.35em;animation:fadeUp 1.2s ease both}
+#intro small{letter-spacing:.6em;color:var(--gold);animation:fadeUp 1.2s .3s ease both}
+@keyframes introOut{to{opacity:0;visibility:hidden}}@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#intro{display:none}html{scroll-behavior:auto}}
+.langs{display:flex;gap:6px}.langs button{border:1px solid var(--line);background:transparent;padding:6px 10px;cursor:pointer;border-radius:20px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:0 0 30px}
+.tools input{max-width:320px;margin:0}
 </style></head><body>
+<div id="intro"><div class="serif">就手</div><small>JIU SHOU</small></div>
 <header id="hd"><a class="logo serif" href="#/">就手<small>JIU SHOU</small></a>
 <button class="burger" onclick="document.getElementById('nav').classList.toggle('open')">☰</button>
-<nav id="nav"><a href="#/">首页</a><a href="#/products">产品系列</a><a href="#/story">品牌故事</a><a href="#/quality">品质</a><a href="#/contact">联系我们</a></nav></header>
+<nav id="nav"><a href="#/">首页</a><a href="#/products">产品系列</a><a href="#/story">品牌故事</a><a href="#/quality">品质</a><a href="#/contact">联系我们</a></nav><div class="langs">
+<button onclick="setLang('zh')">简</button><button onclick="setLang('tw')">繁</button>
+<button onclick="setLang('en')">EN</button><button onclick="setLang('ja')">日</button></div></header>
 <main id="app"></main>
 <footer><div class="logo serif">就手<small>JIU SHOU</small></div>
 <p id="footText">就手 JIU SHOU · 生活优纸伴侣</p>
 <p>© 2026 就手 JIU SHOU. All Rights Reserved.</p></footer>
 <script>
 const C=window.JIUSHOU_CONFIG||{}, $=s=>document.querySelector(s), app=$('#app');
-$('#yr').textContent=new Date().getFullYear();
 addEventListener('scroll',()=>$('#hd').classList.toggle('solid',scrollY>40));
 const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const configured=()=>C.SUPABASE_URL&&C.SUPABASE_ANON_KEY;
@@ -97,7 +114,32 @@ async function load(){
   }catch(e){console.warn(e)}
 }
 const catName=id=>(DB.categories.find(c=>c.id===id)||{}).name||'';
-const card=p=>`<a class="card reveal" href="#/product/${p.id}"><img loading="lazy" src="${esc(p.cover_url||'product-placeholder.jpg')}" alt="${esc(p.name)}"><div class="p"><p>${esc(catName(p.category_id))}</p><h3 class="serif">${esc(p.name)}</h3><p>${esc(p.intro||'')}</p></div></a>`;
+
+const I18N={
+zh:{home:'首页',products:'产品系列',story:'品牌故事',quality:'品质',contact:'联系我们',explore:'探索产品',brand:'了解品牌',all:'全部',search:'搜索产品…',fav:'收藏',compare:'对比',share:'分享',qr:'产品二维码',specs:'规格',layers:'层数',material:'材质',features:'特色',related:'系列推荐',slogan:'以细腻之质，成就日常之美'},
+tw:{home:'首頁',products:'產品系列',story:'品牌故事',quality:'品質',contact:'聯絡我們',explore:'探索產品',brand:'了解品牌',all:'全部',search:'搜尋產品…',fav:'收藏',compare:'對比',share:'分享',qr:'產品二維碼',specs:'規格',layers:'層數',material:'材質',features:'特色',related:'系列推薦',slogan:'以細膩之質，成就日常之美'},
+en:{home:'Home',products:'Products',story:'Our Story',quality:'Quality',contact:'Contact',explore:'Explore Products',brand:'Our Brand',all:'All',search:'Search products…',fav:'Favorite',compare:'Compare',share:'Share',qr:'Product QR Code',specs:'Specs',layers:'Layers',material:'Material',features:'Features',related:'You May Also Like',slogan:'The Art of Everyday Essentials'},
+ja:{home:'ホーム',products:'製品',story:'ブランドストーリー',quality:'品質',contact:'お問い合わせ',explore:'製品を見る',brand:'ブランドについて',all:'すべて',search:'製品を検索…',fav:'お気に入り',compare:'比較',share:'シェア',qr:'製品QRコード',specs:'仕様',layers:'層数',material:'素材',features:'特長',related:'おすすめ製品',slogan:'繊細な質感で、日常に美しさを'}};
+let LANG=localStorage.getItem('js_lang')||'zh';
+const T=k=>(I18N[LANG]||I18N.zh)[k]||k;
+window.setLang=l=>{LANG=l;localStorage.setItem('js_lang',l);
+ document.documentElement.lang={zh:'zh-CN',tw:'zh-TW',en:'en',ja:'ja'}[l];
+ const links=document.querySelectorAll('#nav a');
+ [T('home'),T('products'),T('story'),T('quality'),T('contact')].forEach((t,i)=>{if(links[i])links[i].textContent=t});
+ document.title='就手 JIU SHOU | '+T('slogan');route()};
+const favs=()=>JSON.parse(localStorage.getItem('js_favs')||'[]');
+window.toggleFav=(e,id)=>{e.preventDefault();let f=favs();f=f.includes(id)?f.filter(x=>x!==id):[...f,id];
+ localStorage.setItem('js_favs',JSON.stringify(f));route()};
+const cmps=()=>JSON.parse(localStorage.getItem('js_cmp')||'[]');
+window.toggleCmp=(e,id)=>{e.preventDefault();let f=cmps();f=f.includes(id)?f.filter(x=>x!==id):[...f,id].slice(-3);
+ localStorage.setItem('js_cmp',JSON.stringify(f));route()};
+window.shareProduct=(name,id)=>{const url=location.origin+location.pathname+'#/product/'+id;
+ if(navigator.share)navigator.share({title:name+' | 就手 JIU SHOU',url}).catch(()=>{});
+ else{navigator.clipboard&&navigator.clipboard.writeText(url);alert('链接已复制：'+url)}};
+
+const card=p=>`<div class="card reveal"><a href="#/product/${p.id}"><img loading="lazy" src="${esc(p.cover_url||'product-placeholder.jpg')}" alt="${esc(p.name)}"></a><div class="p"><p>${esc(catName(p.category_id))}</p><h3 class="serif">${esc(p.name)}</h3><p>${esc(p.intro||'')}</p>
+<div style="display:flex;gap:8px;margin-top:12px"><button class="chip" onclick="toggleFav(event,'${p.id}')">${favs().includes(p.id)?'♥':'♡'} ${T('fav')}</button>
+<button class="chip" onclick="toggleCmp(event,'${p.id}')">${T('compare')}${cmps().includes(p.id)?' ✓':''}</button></div></div></div>`;
 const emptyBox=t=>`<div class="empty">${t}</div>`;
 function animate(){document.querySelectorAll('.reveal').forEach((el,i)=>{
   if(window.gsap&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
@@ -125,8 +167,13 @@ function home(){
   animate();
 }
 function productsPage(cat=''){
-  const list=cat?DB.products.filter(p=>p.category_id===cat):DB.products;
+  const q=(sessionStorage.getItem('js_q')||'').toLowerCase();
+  const list=(cat?DB.products.filter(p=>p.category_id===cat):DB.products).filter(p=>!q||p.name.toLowerCase().includes(q));
   app.innerHTML=`<section style="padding-top:150px"><p class="kicker">COLLECTION</p><h2 class="title serif">产品系列</h2>
+  <div class="tools"><input placeholder="${T('search')}" value="${esc(sessionStorage.getItem('js_q')||'')}" oninput="sessionStorage.setItem('js_q',this.value);clearTimeout(window._qt);window._qt=setTimeout(()=>productsPage('${cat}'),300)">
+<button class="chip" onclick="sessionStorage.setItem('js_q','');productsPage('${cat}')">${T('all')}</button></div>
+  ${cmps().length>1?`<div class="panel" style="margin-bottom:30px;overflow-x:auto"><h3 class="serif">${T('compare')}</h3><table><tr><th></th>${DB.products.filter(p=>cmps().includes(p.id)).map(p=>`<th>${esc(p.name)}</th>`).join('')}</tr>
+  ${[['specs',T('specs')],['layers',T('layers')],['material',T('material')],['features',T('features')]].map(r=>`<tr><td>${r[1]}</td>${DB.products.filter(p=>cmps().includes(p.id)).map(p=>`<td>${esc(p[r[0]]||'-')}</td>`).join('')}</tr>`).join('')}</table></div>`:''}
   <div class="filters"><button class="chip ${!cat?'on':''}" onclick="location.hash='#/products'">全部</button>
   ${DB.categories.map(c=>`<button class="chip ${cat===c.id?'on':''}" onclick="location.hash='#/products/${c.id}'">${esc(c.name)}</button>`).join('')}</div>
   ${list.length?`<div class="grid">${list.map(card).join('')}</div>`:emptyBox('该系列产品即将上架，敬请期待')}</section>`;
@@ -144,7 +191,14 @@ function detail(id){
   <p style="color:var(--grey)">${esc(p.name_en||'')}</p><p style="margin:20px 0">${esc(p.intro||'')}</p>
   ${[['规格',p.specs],['层数',p.layers],['材质',p.material],['特色',p.features]].filter(x=>x[1]).map(x=>`<div class="spec"><b>${x[0]}</b><span>${esc(x[1])}</span></div>`).join('')}
   <p style="margin-top:22px;color:#55514B">${esc(p.description||'')}</p>
-  <a class="btn" href="#/contact">联系我们</a></div></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
+  <button class="chip" onclick="toggleFav(event,'${p.id}')">${favs().includes(p.id)?'♥':'♡'} ${T('fav')}</button>
+  <button class="chip" onclick="shareProduct('${esc(p.name)}','${p.id}')">${T('share')}</button>
+  <a class="chip" target="_blank" href="https://wa.me/?text=${encodeURIComponent(p.name+' https://jiushou.pages.dev/#/product/'+p.id)}">WhatsApp</a>
+  <a class="chip" target="_blank" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent('https://jiushou.pages.dev/#/product/'+p.id)}">Facebook</a></div>
+  <div style="margin-top:24px;text-align:center"><img loading="lazy" width="160" height="160" alt="${T('qr')}" src="https://api.qrserver.com/v1/create-qr-code/?size=320x320&data=${encodeURIComponent('https://jiushou.pages.dev/#/product/'+p.id)}">
+  <p style="color:var(--grey);font-size:13px">${T('qr')}</p></div>
+  <a class="btn" href="#/contact">${T('contact')}</a></div></div>
   ${rel.length?`<section style="background:#fff"><h2 class="title serif">系列推荐</h2><div class="grid">${rel.map(card).join('')}</div></section>`:''}`;
 }
 const story=()=>{app.innerHTML=`<section style="padding-top:150px"><p class="kicker">OUR STORY</p><h2 class="title serif">品牌故事</h2>
@@ -161,8 +215,19 @@ const contact=()=>{const s=DB.settings;app.innerHTML=`<section style="padding-to
 <p style="margin:22px 0;line-height:2.1">品牌名称：就手 JIU SHOU<br>品牌理念：生活优纸伴侣
 ${s.contact_phone?`<br>电话：${esc(s.contact_phone)}`:''}${s.contact_email?`<br>邮箱：${esc(s.contact_email)}`:''}${s.contact_address?`<br>地址：${esc(s.contact_address)}`:''}</p>
 ${s.wechat_qr?`<img src="${esc(s.wechat_qr)}" style="width:180px;margin:auto" alt="微信二维码">`:''}
+<div style="text-align:left;margin-top:26px"><label>姓名</label><input id="cf_name">
+<label>联系方式（电话/邮箱/微信）</label><input id="cf_contact">
+<label>咨询内容（商务合作/产品详情）</label><textarea id="cf_msg" rows="4"></textarea>
+<button class="abtn" style="width:100%" onclick="sendForm()">提交咨询</button><div class="msg" id="cfTip"></div></div>
 </div></section>`;animate()};
 
+window.sendForm=async()=>{
+ const name=$('#cf_name').value.trim(),contact=$('#cf_contact').value.trim(),message=$('#cf_msg').value.trim();
+ const tip=$('#cfTip');tip.style.display='block';
+ if(!name||!contact||!message){tip.textContent='请填写完整';return}
+ try{await api('messages',{method:'POST',body:JSON.stringify({name,contact,message})});
+  tip.textContent='提交成功，我们会尽快联系你。';$('#cf_msg').value=''}
+ catch(e){tip.textContent='提交失败，请稍后再试'}};
 /* ---------- 后台 ---------- */
 let A={products:[],categories:[],settings:[],editId:null};
 const msg=t=>{const m=$('#amsg');if(m){m.style.display='block';m.textContent=t}};
@@ -205,6 +270,13 @@ function adminView(){
   <div class="stat"><b>${draft}</b>草稿</div><div class="stat"><b>${A.categories.length}</b>分类</div></div>
 
 
+
+  <div class="panel"><h3 class="serif" style="margin-bottom:14px">咨询留言</h3><div id="msgBody">加载中…</div></div>
+  <div class="panel"><h3 class="serif" style="margin-bottom:14px">管理员安全</h3>
+  <label>新密码（至少6位）</label><input id="newPw" type="password">
+  <button class="abtn" onclick="changePw()">修改管理员密码</button>
+  <button class="abtn ghost" onclick="backupData()">导出数据备份 JSON</button>
+  <div id="logBody" style="margin-top:16px;color:var(--grey);font-size:13px"></div></div>
   <div class="panel" id="analyticsPanel"><h3 class="serif" style="margin-bottom:6px">访问统计（真实数据 · 每30秒自动更新）</h3>
   <p style="color:var(--grey);font-size:13px;margin-bottom:14px">数据保存在 Supabase，长期保存不清除；只有管理员登录后可见。</p>
   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
@@ -252,7 +324,7 @@ function adminView(){
   ${[['slogan','品牌宣传语'],['hero_image','首页主图链接'],['contact_phone','联系电话'],['contact_email','商务邮箱'],['contact_address','公司地址'],['wechat_qr','微信二维码链接'],['footer_text','页脚文字'],['home_intro','首页宣传文案'],['story_text','品牌故事文案'],['ga_id','Google Analytics 4 衡量ID（G-xxxx）'],['cf_analytics_token','Cloudflare Web Analytics Token']]
     .map(([k,l])=>`<label>${l}</label><input id="s_${k}" value="${esc((A.settings.find(x=>x.key===k)||{}).value||'')}">`).join('')}
   <button class="abtn" onclick="saveSettings()">保存设置</button></div></div>`;
-  loadAnalytics();
+  loadAnalytics();loadMessages();showLogs();
   if(A.editId){const p=A.products.find(x=>x.id===A.editId);if(p)fillForm(p)}
 }
 function fillForm(p){['name','name_en','intro','specs','layers','material','features','description','cover_url'].forEach(k=>$('#f_'+k).value=p[k]||'');
@@ -337,6 +409,25 @@ function loadAnalyticsTools(){
 }
 
 
+
+window.loadMessages=async()=>{const el=document.getElementById('msgBody');if(!el)return;
+ try{const ms=await api('messages?select=*&order=created_at.desc&limit=100',{},true);
+ el.innerHTML=ms.length?ms.map(m=>`<p style="border-bottom:1px solid #eee;padding:10px 0"><b>${esc(m.name)}</b> · ${esc(m.contact)}<br>${esc(m.message)}<br><small style="color:var(--grey)">${new Date(m.created_at).toLocaleString()}</small></p>`).join(''):'暂无留言'}
+ catch(e){el.textContent='留言表未创建'}};
+window.changePw=async()=>{const pw=$('#newPw').value;if(pw.length<6)return msg('密码至少6位');
+ try{const r=await fetch(C.SUPABASE_URL+'/auth/v1/user',{method:'PUT',
+  headers:{apikey:C.SUPABASE_ANON_KEY,Authorization:'Bearer '+sessionStorage.getItem('js_token'),'Content-Type':'application/json'},
+  body:JSON.stringify({password:pw})});if(!r.ok)throw new Error(await r.text());
+  logOp('修改管理员密码');msg('密码修改成功，下次用新密码登录')}catch(e){msg('修改失败：'+e.message)}};
+window.backupData=()=>{const data={products:A.products,categories:A.categories,settings:A.settings,exported_at:new Date().toISOString()};
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+ a.download='jiushou-backup.json';a.click();logOp('导出数据备份')};
+function logOp(t){const logs=JSON.parse(localStorage.getItem('js_logs')||'[]');
+ logs.unshift({t,at:new Date().toLocaleString()});localStorage.setItem('js_logs',JSON.stringify(logs.slice(0,50)))}
+window.showLogs=()=>{const el=document.getElementById('logBody');if(!el)return;
+ const logs=JSON.parse(localStorage.getItem('js_logs')||'[]');
+ el.innerHTML='<b>操作日志</b>'+(logs.length?logs.map(l=>`<p>${esc(l.at)} · ${esc(l.t)}</p>`).join(''):'<p>暂无</p>')};
+
 let ANA=[],anaTimer=null;
 window.loadAnalytics=async()=>{
  const el=document.getElementById('anaBody');if(!el)return;
@@ -391,8 +482,9 @@ async function route(){
   if(parts[0]==='story')return story();
   if(parts[0]==='quality')return quality();
   if(parts[0]==='contact')return contact();
+  if(parts[0]&&parts[0]!==''){app.innerHTML=`<section style="padding-top:180px;text-align:center"><h2 class="title serif">404</h2><p style="color:var(--grey)">页面不存在</p><a class="btn" href="#/">返回首页</a></section>`;return}
   home();
 }
 addEventListener('hashchange',()=>{route();track()});
-load().then(()=>{loadAnalyticsTools();route();track()});
+load().then(()=>{loadAnalyticsTools();setLang(LANG);track()});
 </script></body></html>
