@@ -69,7 +69,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:11px 8px;
 <main id="app"></main>
 <footer><div class="logo serif">就手<small>JIU SHOU</small></div>
 <p id="footText">就手 JIU SHOU · 生活优纸伴侣</p>
-<p>© <span id="yr"></span> 就手 JIU SHOU</p></footer>
+<p>© 2026 就手 JIU SHOU. All Rights Reserved.</p></footer>
 <script>
 const C=window.JIUSHOU_CONFIG||{}, $=s=>document.querySelector(s), app=$('#app');
 $('#yr').textContent=new Date().getFullYear();
@@ -107,17 +107,21 @@ function home(){
   const feat=DB.products.filter(p=>p.featured);const show=(feat.length?feat:DB.products).slice(0,6);
   app.innerHTML=`
   <div class="hero"><div><h1 class="serif reveal">就手</h1><div class="en reveal">JIU SHOU</div>
-  <p class="slogan serif reveal">${esc(DB.settings.slogan||'以细腻之质，成就日常之美。')}</p>
-  <p class="reveal" style="color:var(--grey);letter-spacing:.35em;font-size:12px;margin-top:12px">THE ART OF EVERYDAY ESSENTIALS</p>
-  <a class="btn reveal" href="#/products">探索系列</a></div>
+  <p class="slogan serif reveal">${esc(DB.settings.slogan||'以细腻之质，成就日常之美')}</p>
+  <p class="reveal" style="color:#55514B;margin-top:16px;line-height:2">让每一次触碰，都成为品质生活的体现。<br>${esc(DB.settings.home_intro||'就手 JIU SHOU，专注于纸品品质与日常生活美学，将细腻质感融入生活的每一个瞬间。')}</p>
+  <a class="btn reveal" href="#/products">探索产品</a> <a class="btn reveal" href="#/story" style="background:transparent;color:var(--ink)">了解品牌</a></div>
   <img class="reveal" src="${esc(DB.settings.hero_image||'hero.jpg')}" alt="就手产品"></div>
-  <section><p class="kicker">PHILOSOPHY</p><h2 class="title serif">好的生活品质，藏在每一个细节之中</h2>
-  <p style="max-width:720px;margin:auto;text-align:center;color:#55514B">就手专注高端生活用纸，以细腻的触感、纯净的材质与克制的设计，陪伴日常的每一次取用。</p></section>
-  <section style="background:#fff"><p class="kicker">COLLECTION</p><h2 class="title serif">精选系列</h2>
+  <section><p class="kicker">PHILOSOPHY</p><h2 class="title serif">品质，不止于触感</h2>
+  <p style="max-width:720px;margin:auto;text-align:center;color:#55514B;line-height:2">真正的品质，藏于每一个细节。<br>从材质甄选到产品设计，从细节把控到使用体验，就手始终坚持对品质的追求。<br>我们相信，日常用品也值得拥有不平凡的质感。</p></section>
+  <section style="background:#fff"><p class="kicker">COLLECTION</p><h2 class="title serif">产品系列</h2>
+  <p style="text-align:center;color:var(--grey);margin:-18px 0 34px">为不同生活场景，带来恰到好处的柔软体验。</p>
+  <div class="grid" style="margin-bottom:44px">${[['日常生活系列','以细腻质感陪伴每一天，让日常使用也成为一种享受。'],['品质臻选系列','注重每一处细节，以更高标准呈现纸品的品质追求。'],['便携随行系列','轻巧设计，随身携带，让柔软与舒适随时相伴。']].map(x=>`<div class="card"><div class="p" style="padding:34px 28px"><h3 class="serif">${x[0]}</h3><p>${x[1]}</p></div></div>`).join('')}</div>
   ${show.length?`<div class="grid">${show.map(card).join('')}</div>`:emptyBox('产品即将上架，敬请期待')}
   <div style="text-align:center"><a class="btn" href="#/products">查看全部产品</a></div></section>
   <section><div class="split"><img loading="lazy" src="product-placeholder.jpg" alt="就手品质">
-  <div><h3 class="serif">细腻之质</h3><p>柔韧、亲肤、纯净。每一张纸，都为日常的舒适而作。</p><a class="btn" href="#/quality">了解品质</a></div></div></section>`;
+  <div><p class="kicker" style="text-align:left">OUR STORY</p><h3 class="serif" style="font-size:32px;margin-bottom:16px">源于对品质的坚持，<br>成于对细节的追求。</h3>
+  <p style="line-height:2;color:#55514B">让品质，触手可及。生活中的美好，往往藏在细节之中。就手 JIU SHOU，愿以每一份细腻与用心，陪伴你的品质生活。</p>
+  <a class="btn" href="#/story">品牌故事</a> <a class="btn" href="#/quality" style="background:transparent;color:var(--ink)">品质理念</a></div></div></section>`;
   animate();
 }
 function productsPage(cat=''){
@@ -133,7 +137,7 @@ function detail(id){
   if(!p){app.innerHTML=`<section style="padding-top:160px">${emptyBox('产品不存在或已下架')}</section>`;return}
   const imgs=[p.cover_url,...(Array.isArray(p.images)?p.images:[])].filter(Boolean);
   const rel=DB.products.filter(x=>x.id!==id&&x.category_id===p.category_id).slice(0,3);
-  app.innerHTML=`<div class="detail"><div><img class="main" id="mainImg" src="${esc(imgs[0]||'product-placeholder.jpg')}">
+  app.innerHTML=`<div class="detail"><div><img class="main" id="mainImg" style="cursor:zoom-in" onclick="this.style.transform=this.style.transform?'':'scale(1.8)';this.style.transition='transform .4s'" title="点击放大" src="${esc(imgs[0]||'product-placeholder.jpg')}">
   <div class="thumbs">${imgs.map((s,i)=>`<img class="${i?'':'on'}" src="${esc(s)}" onclick="document.getElementById('mainImg').src=this.src;document.querySelectorAll('.thumbs img').forEach(x=>x.classList.remove('on'));this.classList.add('on')">`).join('')}</div></div>
   <div><p style="color:var(--gold);letter-spacing:.3em">${esc(catName(p.category_id))}</p>
   <h1 class="serif" style="font-size:42px;font-weight:400;margin:10px 0">${esc(p.name)}</h1>
@@ -144,16 +148,20 @@ function detail(id){
   ${rel.length?`<section style="background:#fff"><h2 class="title serif">系列推荐</h2><div class="grid">${rel.map(card).join('')}</div></section>`:''}`;
 }
 const story=()=>{app.innerHTML=`<section style="padding-top:150px"><p class="kicker">OUR STORY</p><h2 class="title serif">品牌故事</h2>
-<div class="split"><img src="hero.jpg"><div><h3 class="serif">生活优纸伴侣</h3>
-<p>就手相信，日常用品也可以有高级感。我们以细腻之质，成就日常之美——从一张纸的触感开始，认真对待生活里的每一个细节。</p>
-<p style="margin-top:16px">好的生活品质，藏在每一个细节之中。</p></div></div></section>`};
-const quality=()=>{app.innerHTML=`<section style="padding-top:150px"><p class="kicker">QUALITY</p><h2 class="title serif">品质</h2>
-<div class="grid">${[['细腻触感','柔软亲肤，取用舒适'],['柔韧耐用','湿水不易破，使用更安心'],['纯净材质','精选原料，洁净无负担'],['精致包装','克制高级的设计语言']].map(x=>`<div class="card"><div class="p"><h3 class="serif">${x[0]}</h3><p>${x[1]}</p></div></div>`).join('')}</div></section>`};
+<p style="text-align:center;color:var(--grey);margin:-18px 0 44px">源于对品质的坚持，成于对细节的追求。</p>
+<div class="split"><img src="hero.jpg" alt="就手产品"><div><h3 class="serif" style="font-size:30px;margin-bottom:18px">生活优纸伴侣</h3>
+<p style="line-height:2.1;color:#55514B">${esc(DB.settings.story_text||'就手 JIU SHOU，诞生于一个简单的理念：让每一件日常用品，都拥有值得被认真对待的品质。我们关注的不仅是一张纸巾，更是它带来的触感、体验与生活细节。以简约的设计语言，传递对品质生活的理解。')}</p>
+<p class="serif" style="margin-top:22px;font-size:20px">就手，让品质融入日常。</p></div></div></section>`;animate()};
+const quality=()=>{app.innerHTML=`<section style="padding-top:150px"><p class="kicker">QUALITY</p><h2 class="title serif">品质理念</h2>
+<p style="text-align:center;color:var(--grey);margin:-18px 0 44px">每一处细节，都值得认真对待。</p>
+<div class="grid">${[['精选材质','注重原材料的选择，追求舒适自然的使用体验。'],['细腻触感','关注纸张的柔软度与细腻程度，让每一次接触都更加舒适。'],['品质把控','重视产品生产与品质管理，追求稳定可靠的产品表现。'],['简约美学','以简洁、优雅的设计，呈现品牌独有的视觉气质。']].map(x=>`<div class="card"><div class="p" style="padding:34px 28px"><h3 class="serif">${x[0]}</h3><p>${x[1]}</p></div></div>`).join('')}</div></section>`;animate()};
 const contact=()=>{const s=DB.settings;app.innerHTML=`<section style="padding-top:150px"><p class="kicker">CONTACT</p><h2 class="title serif">联系我们</h2>
 <div class="panel" style="max-width:640px;margin:auto;text-align:center">
-<p>商务合作</p><p style="margin:18px 0">电话：${esc(s.contact_phone||'（待填写）')}<br>邮箱：${esc(s.contact_email||'（待填写）')}<br>地址：${esc(s.contact_address||'（待填写）')}</p>
-${s.wechat_qr?`<img src="${esc(s.wechat_qr)}" style="width:180px;margin:auto" alt="微信二维码">`:'<p style="color:var(--grey)">微信二维码（待上传）</p>'}
-</div></section>`};
+<p style="line-height:2;color:#55514B">感谢你关注就手 JIU SHOU。<br>如需了解产品详情、品牌合作或商务咨询，欢迎与我们联系。</p>
+<p style="margin:22px 0;line-height:2.1">品牌名称：就手 JIU SHOU<br>品牌理念：生活优纸伴侣
+${s.contact_phone?`<br>电话：${esc(s.contact_phone)}`:''}${s.contact_email?`<br>邮箱：${esc(s.contact_email)}`:''}${s.contact_address?`<br>地址：${esc(s.contact_address)}`:''}</p>
+${s.wechat_qr?`<img src="${esc(s.wechat_qr)}" style="width:180px;margin:auto" alt="微信二维码">`:''}
+</div></section>`;animate()};
 
 /* ---------- 后台 ---------- */
 let A={products:[],categories:[],settings:[],editId:null};
@@ -241,7 +249,7 @@ function adminView(){
   <button class="abtn" onclick="addCat()">添加分类</button></div></div>
 
   <div class="panel"><h3 class="serif" style="margin-bottom:14px">网站设置</h3>
-  ${[['slogan','品牌宣传语'],['hero_image','首页主图链接'],['contact_phone','联系电话'],['contact_email','商务邮箱'],['contact_address','公司地址'],['wechat_qr','微信二维码链接'],['footer_text','页脚文字'],['ga_id','Google Analytics 4 衡量ID（G-xxxx）'],['cf_analytics_token','Cloudflare Web Analytics Token']]
+  ${[['slogan','品牌宣传语'],['hero_image','首页主图链接'],['contact_phone','联系电话'],['contact_email','商务邮箱'],['contact_address','公司地址'],['wechat_qr','微信二维码链接'],['footer_text','页脚文字'],['home_intro','首页宣传文案'],['story_text','品牌故事文案'],['ga_id','Google Analytics 4 衡量ID（G-xxxx）'],['cf_analytics_token','Cloudflare Web Analytics Token']]
     .map(([k,l])=>`<label>${l}</label><input id="s_${k}" value="${esc((A.settings.find(x=>x.key===k)||{}).value||'')}">`).join('')}
   <button class="abtn" onclick="saveSettings()">保存设置</button></div></div>`;
   loadAnalytics();
@@ -276,7 +284,7 @@ window.addCat=async()=>{const n=$('#newCat').value.trim();if(!n)return;
 window.saveCat=async id=>{await api('categories?id=eq.'+id,{method:'PATCH',body:JSON.stringify({name:$('#cat_'+id).value})},true);await load();admin()};
 window.delCat=async id=>{if(A.products.some(p=>p.category_id===id))return msg('该分类下还有产品，不能删除');
   if(!confirm('确定删除该分类？'))return;await api('categories?id=eq.'+id,{method:'DELETE'},true);admin()};
-window.saveSettings=async()=>{for(const k of['slogan','hero_image','contact_phone','contact_email','contact_address','wechat_qr','footer_text','ga_id','cf_analytics_token'])
+window.saveSettings=async()=>{for(const k of['slogan','hero_image','contact_phone','contact_email','contact_address','wechat_qr','footer_text','home_intro','story_text','ga_id','cf_analytics_token'])
   await api('settings',{method:'POST',headers:{Prefer:'resolution=merge-duplicates'},body:JSON.stringify({key:k,value:$('#s_'+k).value})},true);
   await load();msg('设置已保存，前台已同步')};
 async function cloudUpload(file){
