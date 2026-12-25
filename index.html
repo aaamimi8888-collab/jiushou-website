@@ -201,6 +201,14 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&
 const configured=()=>C.SUPABASE_URL&&C.SUPABASE_ANON_KEY;
 const safeId=v=>/^[A-Za-z0-9-]{1,64}$/.test(v||'')?v:'';
 const safeUrl=v=>/^https:\/\//i.test(v||'')?v:'';
+/* Cloudinary 图片优化：仅变换 res.cloudinary.com 的 /image/upload/ URL，插入 f_auto,q_auto（自动 WebP/AVIF+质量），可选宽度；非 Cloudinary 原样返回。数据库存原图 URL 不变，变换只发生在前端展示。幂等：重复调用会替换旧的 f_auto/q_auto/w_ 段，不叠加。 */
+const imgOpt=(u,w)=>{if(!u||typeof u!=='string')return u;
+ const m=u.match(/^(https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/)([\s\S]*)$/);if(!m)return u;
+ let rest=m[2];const seg=rest.split('/')[0];
+ if(!/^v\d+$/.test(seg)&&/(^|,)(f_|q_|w_\d|c_|h_\d)/.test(seg)){
+  const kept=seg.split(',').filter(t=>!/^(f_auto|q_auto|w_\d+)$/.test(t));
+  rest=(kept.length?kept.join(',')+'/':'')+rest.slice(seg.length+1)}
+ return m[1]+'f_auto,q_auto'+(w?',w_'+w:'')+'/'+rest};
 let DB={products:[],categories:[],settings:{}};
 async function api(path,opts={},auth=false){
   const h={apikey:C.SUPABASE_ANON_KEY,'Content-Type':'application/json',...(opts.headers||{})};
@@ -387,7 +395,7 @@ window.shareProduct=(name,id)=>{id=safeId(id);if(!name){const pr=DB.products.fin
  if(navigator.share)navigator.share({title:name+' | 就手 JIU SHOU',url}).catch(()=>{});
  else{navigator.clipboard&&navigator.clipboard.writeText(url);alert('链接已复制：'+url)}};
 
-const card=p=>`<div class="card reveal"><a href="#/product/${safeId(p.id)}" class="cardimg"><img loading="lazy" src="${esc(p.cover_url||(p.images&&p.images[0])||'product-placeholder.jpg')}" alt="${esc(LN(p.name))}">${(p.images&&p.images[1])?`<img class="alt" loading="lazy" src="${esc(p.images[1])}" alt="${esc(LN(p.name))}">`:''}</a><div class="p"><p>${esc(catName(p.category_id))}</p><h3 class="serif">${esc(LN(p.name))}</h3><p>${esc(p.intro||'')}</p>
+const card=p=>`<div class="card reveal"><a href="#/product/${safeId(p.id)}" class="cardimg"><img loading="lazy" src="${esc(imgOpt(p.cover_url||(p.images&&p.images[0])||'product-placeholder.jpg',900))}" alt="${esc(LN(p.name))}">${(p.images&&p.images[1])?`<img class="alt" loading="lazy" src="${esc(imgOpt(p.images[1],900))}" alt="${esc(LN(p.name))}">`:''}</a><div class="p"><p>${esc(catName(p.category_id))}</p><h3 class="serif">${esc(LN(p.name))}</h3><p>${esc(p.intro||'')}</p>
 <div style="display:flex;gap:8px;margin-top:12px"><button class="chip" onclick="toggleFav(event,'${safeId(p.id)}')">${favs().includes(p.id)?'♥':'♡'} ${T('fav')}</button></div></div></div>`;
 const emptyBox=t=>`<div class="empty">${t}</div>`;
 function animate(){document.querySelectorAll('.reveal').forEach((el,i)=>{
@@ -401,7 +409,7 @@ function home(){
   <p class="slogan serif reveal">${esc(LANG==='zh'?(DB.settings.slogan||T('slogan')):T('slogan'))}</p>
   <p class="reveal" style="color:#55514B;margin-top:16px;line-height:2">${T('heroSub')}<br>${esc(LANG==='zh'?(DB.settings.home_intro||T('heroIntro')):T('heroIntro'))}</p>
   <a class="btn reveal" href="#/products">${T('explore')}</a> <a class="btn reveal" href="#/story" style="background:transparent;color:var(--ink)">${T('brand')}</a></div>
-  <img class="reveal" src="${esc(DB.settings.hero_image||'hero.jpg')}" alt="就手产品"></div>
+  <img class="reveal" src="${esc(imgOpt(DB.settings.hero_image||'hero.jpg',1600))}" alt="就手产品"></div>
   <section><p class="kicker">PHILOSOPHY</p><h2 class="title serif">${T('philT')}</h2>
   <p style="max-width:720px;margin:auto;text-align:center;color:#55514B;line-height:2">${T('phil')}</p></section>
   <section style="background:#fff"><p class="kicker">COLLECTION</p><h2 class="title serif">${T('products')}</h2>
@@ -454,7 +462,7 @@ addEventListener('keydown',e=>{const lb=$('#lightbox');
 function detail(id){
   const p=DB.products.find(x=>x.id===id);
   if(!p){app.innerHTML=`<section style="padding-top:160px">${emptyBox(T('notFound'))}</section>`;return}
-  const imgs=prodImgs(p).length?prodImgs(p):['product-placeholder.jpg'];GAL={imgs,i:0,swiped:false};
+  const imgs=(prodImgs(p).length?prodImgs(p):['product-placeholder.jpg']).map(u=>imgOpt(u,1600));GAL={imgs,i:0,swiped:false};
   const rel=DB.products.filter(x=>x.id!==id&&x.category_id===p.category_id).slice(0,3);
   app.innerHTML=`<div class="detail"><div>
   <div class="carousel" id="carousel" tabindex="0" aria-label="${esc(LN(p.name))}">
@@ -464,7 +472,7 @@ function detail(id){
    <div class="carDots">${imgs.map((s,i)=>`<button class="${i?'':'on'}" aria-label="${i+1}" onclick="galGo(${i})"></button>`).join('')}</div>`:''}
    <div class="carCount" id="carCount">1 / ${imgs.length}</div>
   </div>
-  <div class="thumbs">${imgs.map((s,i)=>`<img class="${i?'':'on'}" loading="lazy" src="${esc(s)}" alt="${esc(LN(p.name))} ${i+1}" onclick="galGo(${i})">`).join('')}</div>
+  <div class="thumbs">${imgs.map((s,i)=>`<img class="${i?'':'on'}" loading="lazy" src="${esc(imgOpt(s,300))}" alt="${esc(LN(p.name))} ${i+1}" onclick="galGo(${i})">`).join('')}</div>
   <div id="lightbox" onclick="if(event.target===this)closeLightbox()">
    <button class="lbClose" aria-label="关闭" onclick="closeLightbox()">×</button>
    ${imgs.length>1?`<button class="lbBtn prev" aria-label="上一张" onclick="galStep(-1)">‹</button>
@@ -493,19 +501,19 @@ const story=()=>{const B=BRAND_STORY[LANG]||BRAND_STORY.zh;
  const IMG={jiushou:'https://res.cloudinary.com/naa9zhsh/image/upload/v1798163384/jydi9snssysbcgtxmnbn.png',wenbang:'https://res.cloudinary.com/naa9zhsh/image/upload/v1798163386/blscibyosgaohel3kdu4.png',paper:'https://res.cloudinary.com/naa9zhsh/image/upload/v1798163757/xewnxuzhnisgc8irl4na.webp'};
  const phil=b=>`<p class="kicker" style="margin-top:64px">${esc(B.philLabel)}</p><div class="philGrid">${b.phil.map(x=>`<div class="philCard reveal"><p class="no">${esc(x[0])}</p><h4 class="serif">${esc(x[1])}</h4><p>${esc(x[2])}</p></div>`).join('')}</div><div class="brandClose"><p>${esc(b.insist)}</p></div>`;
  const feature=(b,num,img,rev)=>`<div class="storyVisual"><p class="storyNum">${num} · ${esc(b.en)}</p><div class="storyFeature ${rev?'rev':''}">
-  <div class="storyImg reveal"><img src="${img}" alt="${esc(b.title)}" loading="lazy"></div>
+  <div class="storyImg reveal"><img src="${esc(imgOpt(img,1600))}" alt="${esc(b.title)}" loading="lazy"></div>
   <div class="storyCopy reveal"><h3 class="serif">${esc(b.title)}</h3><p class="sub serif">${esc(b.sub)}</p>${b.paras.map(t=>`<p>${esc(t)}</p>`).join('')}<div class="brandClose" style="text-align:left;margin:30px 0 0"><p class="serif">${esc(b.close)}</p></div></div></div>${phil(b)}</div>`;
  app.innerHTML=`<section style="padding-top:150px"><p class="kicker">OUR STORY</p><h2 class="title serif">${T('story')}</h2>
  <p style="text-align:center;color:var(--grey);margin:-18px 0 20px">${T('storyT')}</p>
  <div class="relWrap"><p class="relCore serif">${esc(B.core)}</p><p class="relCoreEn">${esc(B.coreEn)}</p></div>
- <div class="split" style="margin:44px 0 20px"><img src="${IMG.jiushou}" alt="就手 JIU SHOU"><div><h3 class="serif">${esc(B.relTitle)}</h3>
+ <div class="split" style="margin:44px 0 20px"><img src="${esc(imgOpt(IMG.jiushou,1600))}" alt="就手 JIU SHOU"><div><h3 class="serif">${esc(B.relTitle)}</h3>
  ${B.relParas.map(t=>`<p style="line-height:2.1;margin-bottom:16px">${esc(t)}</p>`).join('')}</div></div>
  <div class="relGrid">${B.relCards.map(c=>`<div class="philCard reveal"><p class="no">${esc(c[1])}</p><h4 class="serif">${esc(c[0])}</h4><p>${esc(c[2])}</p></div>`).join('')}</div>
  </section>
  <section style="background:#fff">${feature(B.brands[0],'01',IMG.jiushou,false)}</section>
  <section>${feature(B.brands[1],'02',IMG.wenbang,true)}</section>
  <section style="background:#fff"><div class="storyWide"><p class="storyNum">03 · QUALITY</p>
- <div class="storyImg reveal"><img src="${IMG.paper}" alt="${esc(B.philLabel)}" loading="lazy"></div>
+ <div class="storyImg reveal"><img src="${esc(imgOpt(IMG.paper,1600))}" alt="${esc(B.philLabel)}" loading="lazy"></div>
  <h3 class="serif" style="font-size:clamp(28px,4vw,42px);font-weight:400;letter-spacing:.14em;margin:52px 0 18px">${esc(B.philLabel)}</h3>
  <p style="max-width:760px;margin:auto;line-height:2.15;color:#55514B">${esc(B.relParas[0])}</p>
  <div class="relWrap" style="margin-top:64px"><div class="brandDivider"></div><p class="relCore serif">${esc(B.core)}</p><p class="relCoreEn">${esc(B.coreEn)}</p></div>
@@ -660,7 +668,7 @@ window.renderGallery=()=>{const g=$('#galGrid'),c=$('#galCount');if(!g)return;
   if(c)c.innerHTML=`已添加 <b>${A.gallery.length} / 10</b> 张${A.gallery.length<6?'（建议补到6张：正面主图、侧面、背面、材质细节、使用场景、组合图）':'，数量达标 ✓'}`;
   g.innerHTML=A.gallery.length?A.gallery.map((u,i)=>`<div class="galItem ${i?'':'cover'}" draggable="true"
    ondragstart="A._drag=${i}" ondragover="event.preventDefault()" ondrop="dropGallery(${i})">
-   <img src="${esc(u)}" alt="产品照片 ${i+1}">
+   <img loading="lazy" src="${esc(imgOpt(u,400))}" alt="产品照片 ${i+1}">
    <span class="galBadge">${i?'第 '+(i+1)+' 张':'★ 封面主图'}</span>
    <div class="galOps">
     <button onclick="moveGallery(${i},-1)" ${i?'':'disabled'}>←</button>
