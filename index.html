@@ -520,8 +520,7 @@ const quality=()=>{app.innerHTML=`<section style="padding-top:150px"><p class="k
 const contact=()=>{const s=DB.settings;app.innerHTML=`<section style="padding-top:150px"><p class="kicker">CONTACT</p><h2 class="title serif">${T('contact')}</h2>
 <div class="panel" style="max-width:640px;margin:auto;text-align:center">
 <p style="line-height:2;color:#55514B">${T('contactBody')}</p>
-<p style="margin:22px 0;line-height:2.1">${T('brandName')}：就手 JIU SHOU<br>${T('brandIdea')}：${T('tagline')}
-${s.contact_phone?`<br>${T('phone')}：${esc(s.contact_phone)}`:''}${s.contact_email?`<br>${T('email')}：${esc(s.contact_email)}`:''}${s.contact_address?`<br>${T('address')}：${esc(s.contact_address)}`:''}</p>
+${(s.contact_phone||s.contact_email||s.contact_address)?`<p style="margin:22px 0;line-height:2.1">${s.contact_phone?`${T('phone')}：${esc(s.contact_phone)}<br>`:''}${s.contact_email?`${T('email')}：${esc(s.contact_email)}<br>`:''}${s.contact_address?`${T('address')}：${esc(s.contact_address)}`:''}</p>`:''}
 ${s.wechat_qr?`<img src="${esc(s.wechat_qr)}" style="width:180px;margin:auto" alt="微信二维码">`:''}
 <div style="text-align:left;margin-top:26px"><label>${T('fName')}</label><input id="cf_name">
 <label>${T('fContact')}</label><input id="cf_contact">
