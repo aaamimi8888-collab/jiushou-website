@@ -199,6 +199,8 @@ const C=window.JIUSHOU_CONFIG||{}, $=s=>document.querySelector(s), app=$('#app')
 addEventListener('scroll',()=>$('#hd').classList.toggle('solid',scrollY>40));
 const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const configured=()=>C.SUPABASE_URL&&C.SUPABASE_ANON_KEY;
+const safeId=v=>/^[A-Za-z0-9-]{1,64}$/.test(v||'')?v:'';
+const safeUrl=v=>/^https:\/\//i.test(v||'')?v:'';
 let DB={products:[],categories:[],settings:{}};
 async function api(path,opts={},auth=false){
   const h={apikey:C.SUPABASE_ANON_KEY,'Content-Type':'application/json',...(opts.headers||{})};
@@ -381,12 +383,12 @@ window.setLang=l=>{LANG=l;localStorage.setItem('js_lang',l);
 const favs=()=>JSON.parse(localStorage.getItem('js_favs')||'[]');
 window.toggleFav=(e,id)=>{e.preventDefault();let f=favs();f=f.includes(id)?f.filter(x=>x!==id):[...f,id];
  localStorage.setItem('js_favs',JSON.stringify(f));route()};
-window.shareProduct=(name,id)=>{const url=location.origin+location.pathname+'#/product/'+id;
+window.shareProduct=(name,id)=>{id=safeId(id);if(!name){const pr=DB.products.find(x=>x.id===id);name=pr?pr.name:'就手 JIU SHOU'}const url=location.origin+location.pathname+'#/product/'+id;
  if(navigator.share)navigator.share({title:name+' | 就手 JIU SHOU',url}).catch(()=>{});
  else{navigator.clipboard&&navigator.clipboard.writeText(url);alert('链接已复制：'+url)}};
 
-const card=p=>`<div class="card reveal"><a href="#/product/${p.id}" class="cardimg"><img loading="lazy" src="${esc(p.cover_url||(p.images&&p.images[0])||'product-placeholder.jpg')}" alt="${esc(LN(p.name))}">${(p.images&&p.images[1])?`<img class="alt" loading="lazy" src="${esc(p.images[1])}" alt="${esc(LN(p.name))}">`:''}</a><div class="p"><p>${esc(catName(p.category_id))}</p><h3 class="serif">${esc(LN(p.name))}</h3><p>${esc(p.intro||'')}</p>
-<div style="display:flex;gap:8px;margin-top:12px"><button class="chip" onclick="toggleFav(event,'${p.id}')">${favs().includes(p.id)?'♥':'♡'} ${T('fav')}</button></div></div></div>`;
+const card=p=>`<div class="card reveal"><a href="#/product/${safeId(p.id)}" class="cardimg"><img loading="lazy" src="${esc(p.cover_url||(p.images&&p.images[0])||'product-placeholder.jpg')}" alt="${esc(LN(p.name))}">${(p.images&&p.images[1])?`<img class="alt" loading="lazy" src="${esc(p.images[1])}" alt="${esc(LN(p.name))}">`:''}</a><div class="p"><p>${esc(catName(p.category_id))}</p><h3 class="serif">${esc(LN(p.name))}</h3><p>${esc(p.intro||'')}</p>
+<div style="display:flex;gap:8px;margin-top:12px"><button class="chip" onclick="toggleFav(event,'${safeId(p.id)}')">${favs().includes(p.id)?'♥':'♡'} ${T('fav')}</button></div></div></div>`;
 const emptyBox=t=>`<div class="empty">${t}</div>`;
 function animate(){document.querySelectorAll('.reveal').forEach((el,i)=>{
   if(window.gsap&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
@@ -413,14 +415,14 @@ function home(){
   <a class="btn" href="#/story">${T('story')}</a> <a class="btn" href="#/quality" style="background:transparent;color:var(--ink)">${T('qualityBtn')}</a></div></div></section>`;
   animate();
 }
-function productsPage(cat=''){
+function productsPage(cat=''){cat=/^[A-Za-z0-9-]{0,64}$/.test(cat)?cat:'';
   const q=(sessionStorage.getItem('js_q')||'').toLowerCase();
   const list=(cat?DB.products.filter(p=>p.category_id===cat):DB.products).filter(p=>!q||p.name.toLowerCase().includes(q));
   app.innerHTML=`<section style="padding-top:150px"><p class="kicker">COLLECTION</p><h2 class="title serif">${T('products')}</h2>
   <div class="tools"><input placeholder="${T('search')}" value="${esc(sessionStorage.getItem('js_q')||'')}" oninput="sessionStorage.setItem('js_q',this.value);clearTimeout(window._qt);window._qt=setTimeout(()=>productsPage('${cat}'),300)">
 </div>
   <div class="filters"><button class="chip ${!cat?'on':''}" onclick="location.hash='#/products'">${T('all')}</button>
-  ${DB.categories.map(c=>`<button class="chip ${cat===c.id?'on':''}" onclick="location.hash='#/products/${c.id}'">${esc(LN(c.name))}</button>`).join('')}</div>
+  ${DB.categories.map(c=>`<button class="chip ${cat===c.id?'on':''}" onclick="location.hash='#/products/${safeId(c.id)}'">${esc(LN(c.name))}</button>`).join('')}</div>
   ${list.length?`<div class="grid">${list.map(card).join('')}</div>`:emptyBox(T('emptyCat'))}</section>`;
   animate();
 }
@@ -476,8 +478,8 @@ function detail(id){
   ${[[T('specs'),p.specs],[T('layers'),p.layers],[T('material'),p.material],[T('features'),p.features]].filter(x=>x[1]).map(x=>`<div class="spec"><b>${x[0]}</b><span>${esc(x[1])}</span></div>`).join('')}
   <p style="margin-top:22px;color:#55514B">${esc(p.description||'')}</p>
   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
-  <button class="chip" onclick="toggleFav(event,'${p.id}')">${favs().includes(p.id)?'♥':'♡'} ${T('fav')}</button>
-  <button class="chip" onclick="shareProduct('${esc(p.name)}','${p.id}')">${T('share')}</button>
+  <button class="chip" onclick="toggleFav(event,'${safeId(p.id)}')">${favs().includes(p.id)?'♥':'♡'} ${T('fav')}</button>
+  <button class="chip" onclick="shareProduct('','${safeId(p.id)}')">${T('share')}</button>
   <a class="chip" target="_blank" href="https://wa.me/?text=${encodeURIComponent(p.name+' https://jiushou.pages.dev/#/product/'+p.id)}">WhatsApp</a>
   <a class="chip" target="_blank" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent('https://jiushou.pages.dev/#/product/'+p.id)}">Facebook</a></div>
   <div style="margin-top:24px;text-align:center"><img loading="lazy" width="160" height="160" alt="${T('qr')}" src="https://api.qrserver.com/v1/create-qr-code/?size=320x320&data=${encodeURIComponent('https://jiushou.pages.dev/#/product/'+p.id)}">
@@ -525,12 +527,13 @@ ${s.wechat_qr?`<img src="${esc(s.wechat_qr)}" style="width:180px;margin:auto" al
 window.sendForm=async()=>{
  const name=$('#cf_name').value.trim(),contact=$('#cf_contact').value.trim(),message=$('#cf_msg').value.trim();
  const tip=$('#cfTip'),btn=$('#cfBtn');tip.style.display='block';
- if(name.length<1){tip.textContent=T('needName');return}
- if(contact.length<5){tip.textContent=T('needContact');return}
- if(message.length<2){tip.textContent=T('needMsg');return}
+ if(name.length<1||name.length>50){tip.textContent=T('needName');return}
+ if(contact.length<5||contact.length>100){tip.textContent=T('needContact');return}
+ if(message.length<2||message.length>2000){tip.textContent=T('needMsg');return}
+ if(Date.now()-(+localStorage.getItem('js_msg_at')||0)<30000){tip.textContent='提交太频繁，请稍后再试';return}
  btn.disabled=true;btn.textContent=T('submitting');
  try{await api('messages',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({name,contact,message})});
-  tip.textContent=T('ok');$('#cf_name').value='';$('#cf_contact').value='';$('#cf_msg').value=''}
+  localStorage.setItem('js_msg_at',Date.now());tip.textContent=T('ok');$('#cf_name').value='';$('#cf_contact').value='';$('#cf_msg').value=''}
  catch(e){tip.textContent=T('fail')+e.message}
  finally{btn.disabled=false;btn.textContent=T('submit')}};
 /* ---------- 后台 ---------- */
@@ -552,19 +555,32 @@ function loginView(tip=''){
   <h2 class="serif" style="text-align:center;letter-spacing:.3em">就手后台</h2><p style="text-align:center;color:var(--grey);margin-bottom:20px">管理员登录</p>
   <div class="msg" id="amsg" ${tip?'style="display:block"':''}>${esc(tip)}</div>
   <label>邮箱</label><input id="em" type="email" autocomplete="username">
-  <label>密码</label><input id="pw" type="password" autocomplete="current-password">
-  <button class="abtn" style="width:100%" onclick="doLogin()">登 录</button></div></div>`;
+  <label>密码</label><input id="pw" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+  <button class="abtn" id="loginBtn" style="width:100%" onclick="doLogin()">登 录</button></div></div>`;
 }
 window.doLogin=async()=>{
+  const lock=+localStorage.getItem('js_login_lock')||0;
+  if(Date.now()<lock){msg('登录尝试过多，请'+Math.ceil((lock-Date.now())/60000)+'分钟后再试');return}
+  const btn=document.querySelector('#loginBtn');if(btn)btn.disabled=true;
   try{
     const r=await fetch(C.SUPABASE_URL+'/auth/v1/token?grant_type=password',{method:'POST',
       headers:{apikey:C.SUPABASE_ANON_KEY,'Content-Type':'application/json'},
       body:JSON.stringify({email:$('#em').value.trim(),password:$('#pw').value})});
     const d=await r.json();if(!r.ok)throw new Error(d.error_description||d.msg||'登录失败');
+    localStorage.removeItem('js_login_fails');localStorage.removeItem('js_login_lock');
     sessionStorage.setItem('js_token',d.access_token);admin();
-  }catch(e){msg(e.message)}
+  }catch(e){const f=(+localStorage.getItem('js_login_fails')||0)+1;localStorage.setItem('js_login_fails',f);
+    const pw=$('#pw');if(pw)pw.value='';
+    if(f>=5){localStorage.setItem('js_login_lock',Date.now()+5*60000);localStorage.setItem('js_login_fails',0);
+      msg('登录失败次数过多，已锁定5分钟，请稍后再试')}
+    else msg('邮箱或密码不正确（还可尝试'+(5-f)+'次）')}
+  finally{if(btn)btn.disabled=false}
 };
-window.logout=()=>{sessionStorage.removeItem('js_token');location.hash='#/';};
+window.logout=async()=>{const t=sessionStorage.getItem('js_token');
+  sessionStorage.removeItem('js_token');A={products:[],categories:[],settings:[],editId:null,gallery:[]};
+  if(t){try{await fetch(C.SUPABASE_URL+'/auth/v1/logout',{method:'POST',
+    headers:{apikey:C.SUPABASE_ANON_KEY,Authorization:'Bearer '+t}})}catch(e){}}
+  location.hash='#/';route()};
 const stName={draft:'草稿',published:'已发布',offline:'已下架'};
 function adminView(){
   const pub=A.products.filter(p=>p.status==='published').length,draft=A.products.filter(p=>p.status==='draft').length;
@@ -578,7 +594,7 @@ function adminView(){
 
   <div class="panel"><h3 class="serif" style="margin-bottom:14px">客户咨询管理</h3><div id="msgBody">加载中…</div></div>
   <div class="panel"><h3 class="serif" style="margin-bottom:14px">管理员安全</h3>
-  <label>新密码（至少6位）</label><input id="newPw" type="password">
+  <label>新密码（至少10位，建议字母+数字）</label><input id="newPw" type="password">
   <button class="abtn" onclick="changePw()">修改管理员密码</button>
   <button class="abtn ghost" onclick="backupData()">导出数据备份 JSON</button>
   <div id="logBody" style="margin-top:16px;color:var(--grey);font-size:13px"></div></div>
@@ -659,7 +675,7 @@ window.coverGallery=i=>{const [u]=A.gallery.splice(i,1);A.gallery.unshift(u);ren
 window.delGallery=i=>{A.gallery.splice(i,1);renderGallery()};
 window.dropGallery=j=>{const i=A._drag;if(i===undefined||i===j)return;
   const [u]=A.gallery.splice(i,1);A.gallery.splice(j,0,u);A._drag=undefined;renderGallery()};
-window.addGalleryUrl=()=>{const v=$('#galUrl').value.trim();if(!v)return;
+window.addGalleryUrl=()=>{const v=safeUrl($('#galUrl').value.trim());if(!v)return msg('图片链接必须是 https:// 开头');
   if(A.gallery.length>=10)return msg('最多10张照片');
   if(!A.gallery.includes(v))A.gallery.push(v);$('#galUrl').value='';renderGallery()};
 window.replaceGallery=async(i,input)=>{try{msg('上传中…');
@@ -695,6 +711,8 @@ window.saveSettings=async()=>{for(const k of['slogan','hero_image','contact_phon
   await load();msg('设置已保存，前台已同步')};
 async function cloudUpload(file){
   if(!C.CLOUDINARY_CLOUD_NAME||!C.CLOUDINARY_UPLOAD_PRESET)throw new Error('请先在 config.js 配置 Cloudinary');
+  if(!file)throw new Error('未选择图片');
+  if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw new Error('只允许 JPG/PNG/WebP 图片');
   if(file.size>10*1024*1024)throw new Error('图片不能超过10MB');
   const fd=new FormData();fd.append('file',file);fd.append('upload_preset',C.CLOUDINARY_UPLOAD_PRESET);
   const r=await fetch(`https://api.cloudinary.com/v1_1/${C.CLOUDINARY_CLOUD_NAME}/image/upload`,{method:'POST',body:fd});
@@ -763,7 +781,7 @@ window.loadMessages=async()=>{const el=document.getElementById('msgBody');if(!el
 window.markMsg=async(id,v)=>{await api('messages?id=eq.'+id,{method:'PATCH',body:JSON.stringify({handled:v})},true);loadMessages()};
 window.delMsg=async id=>{if(!confirm('确定删除这条咨询？'))return;
  await api('messages?id=eq.'+id,{method:'DELETE'},true);loadMessages()};
-window.changePw=async()=>{const pw=$('#newPw').value;if(pw.length<6)return msg('密码至少6位');
+window.changePw=async()=>{const pw=$('#newPw').value;if(pw.length<10)return msg('密码至少10位');
  try{const r=await fetch(C.SUPABASE_URL+'/auth/v1/user',{method:'PUT',
   headers:{apikey:C.SUPABASE_ANON_KEY,Authorization:'Bearer '+sessionStorage.getItem('js_token'),'Content-Type':'application/json'},
   body:JSON.stringify({password:pw})});if(!r.ok)throw new Error(await r.text());
@@ -850,7 +868,7 @@ load().then(()=>{loadAnalyticsTools();setLang(LANG);track()});
  const toast=document.createElement('div');toast.id='toast';toast.setAttribute('role','status');document.body.appendChild(toast);
  let toastT;window.showToast=m=>{toast.textContent=m;toast.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>toast.classList.remove('show'),2600)};
  const origShare=window.shareProduct;
- window.shareProduct=(name,id)=>{const url=location.origin+location.pathname+'#/product/'+id;
+ window.shareProduct=(name,id)=>{id=safeId(id);if(!name){const pr=DB.products.find(x=>x.id===id);name=pr?pr.name:'就手 JIU SHOU'}const url=location.origin+location.pathname+'#/product/'+id;
    if(navigator.share)navigator.share({title:name+' | 就手 JIU SHOU',url}).catch(()=>{});
    else if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>showToast('链接已复制')).catch(()=>showToast(url));
    else showToast(url)};
